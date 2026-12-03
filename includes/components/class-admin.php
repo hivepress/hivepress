@@ -940,7 +940,8 @@ final class Admin extends Component {
 			// Set extension URLs.
 			$extensions = array_map(
 				function ( $extension ) use ( $referral, $purchases, $license_key ) {
-					$path = preg_replace( '/^hivepress-/', '', $extension['slug'] ) . '/?utm_medium=referral&utm_source=dashboard';
+					$slug = preg_replace( '/^hivepress-/', '', $extension['slug'] );
+					$path = $slug . '/?utm_medium=referral&utm_source=dashboard';
 
 					if ( $referral ) {
 						$path .= '&ref=' . $referral;
@@ -954,7 +955,7 @@ final class Admin extends Component {
 						$extension,
 						[
 							'buy_url'     => 'https://hivepress.io/extensions/' . $path,
-							'docs_url'    => 'https://hivepress.io/docs/extensions/' . $path,
+							'docs_url'    => 'https://docs.hivepress.io/extensions/' . $slug . '/',
 							'support_url' => 'https://community.hivepress.io/?utm_medium=referral&utm_source=dashboard',
 						]
 					);
