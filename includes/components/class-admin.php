@@ -40,12 +40,6 @@ final class Admin extends Component {
 	 */
 	public function __construct( $args = [] ) {
 
-		// Register post types.
-		add_action( 'init', [ $this, 'register_post_types' ] );
-
-		// Register taxonomies.
-		add_action( 'init', [ $this, 'register_taxonomies' ] );
-
 		// Share usage data.
 		add_action( 'hivepress/v1/events/weekly', [ $this, 'share_usage_data' ] );
 
@@ -109,24 +103,6 @@ final class Admin extends Component {
 		}
 
 		parent::__construct( $args );
-	}
-
-	/**
-	 * Registers post types.
-	 */
-	public function register_post_types() {
-		foreach ( hivepress()->get_config( 'post_types' ) as $type => $args ) {
-			register_post_type( hp\prefix( $type ), $args );
-		}
-	}
-
-	/**
-	 * Registers taxonomies.
-	 */
-	public function register_taxonomies() {
-		foreach ( hivepress()->get_config( 'taxonomies' ) as $taxonomy => $args ) {
-			register_taxonomy( hp\prefix( $taxonomy ), hp\prefix( $args['post_type'] ), $args );
-		}
 	}
 
 	/**

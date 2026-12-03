@@ -56,9 +56,6 @@ final class Editor extends Component {
 		// Register default blocks.
 		add_action( 'init', [ $this, 'register_default_blocks' ], 200 );
 
-		// Alter allowed HTML.
-		add_filter( 'wp_kses_allowed_html', [ $this, 'alter_allowed_html' ], 10, 2 );
-
 		if ( is_admin() ) {
 
 			// Enqueue editor styles.
@@ -461,46 +458,5 @@ final class Editor extends Component {
 				add_editor_style( $style['src'] );
 			}
 		}
-	}
-
-	/**
-	 * Alters allowed HTML.
-	 *
-	 * @param array        $tags Allowed tags.
-	 * @param string|array $context Context name.
-	 * @return array
-	 */
-	public function alter_allowed_html( $tags, $context ) {
-
-		// Check context.
-		if ( 'post' !== $context ) {
-			return $tags;
-		}
-
-		// Check filter.
-		if ( ! doing_filter( 'content_save_pre' ) && ! doing_filter( 'excerpt_save_pre' ) && ! doing_filter( 'sanitize_post_meta_footnotes' ) ) {
-			return $tags;
-		}
-
-		// Check permissions.
-		if ( current_user_can( 'unfiltered_html' ) ) {
-			return $tags;
-		}
-
-		// @todo Prefix attributes to prevent possible conflicts with other plugins.
-		foreach ( $tags as $tag => $attributes ) {
-			if ( is_array( $attributes ) && ! empty( $attributes['data-*'] ) ) {
-
-				// Remove script attributes, the length check fails for any value.
-				foreach ( [ 'data-component', 'data-render' ] as $attribute ) {
-					$tags[ $tag ][ $attribute ] = [
-						'minlen' => 1,
-						'maxlen' => 0,
-					];
-				}
-			}
-		}
-
-		return $tags;
 	}
 }
