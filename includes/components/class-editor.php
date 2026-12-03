@@ -473,12 +473,17 @@ final class Editor extends Component {
 	public function alter_allowed_html( $tags, $context ) {
 
 		// Check context.
-		if ( 'post' !== $context || current_user_can( 'unfiltered_html' ) ) {
+		if ( 'post' !== $context ) {
 			return $tags;
 		}
 
 		// Check filter.
 		if ( ! doing_filter( 'content_save_pre' ) && ! doing_filter( 'excerpt_save_pre' ) && ! doing_filter( 'sanitize_post_meta_footnotes' ) ) {
+			return $tags;
+		}
+
+		// Check permissions.
+		if ( current_user_can( 'unfiltered_html' ) ) {
 			return $tags;
 		}
 
