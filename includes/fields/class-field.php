@@ -582,7 +582,7 @@ abstract class Field {
 		// Render output.
 		$output = '';
 
-		$parts = preg_split( '/(\s[\w:.-]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'>]+)(?=[^<]*>))/', (string) $this->display_template, -1, PREG_SPLIT_DELIM_CAPTURE );
+		$parts = preg_split( '/(\s[\w:.-]+\s*=\s*(?:"[^"<]*"|\'[^\'<]*\'|[^\s"\'<>]+)(?=[^<]*>))/', (string) $this->display_template, -1, PREG_SPLIT_DELIM_CAPTURE );
 
 		foreach ( $parts as $index => $part ) {
 			if ( strpos( $part, '%' ) === false ) {
@@ -598,7 +598,16 @@ abstract class Field {
 					} elseif ( in_array( $name, [ 'href', 'src', 'action', 'formaction', 'xlink:href' ], true ) && strpbrk( strstr( $matches[4], '%', true ), ':/?#' ) === false ) {
 						$attribute = esc_url( $attribute );
 					} else {
-						$attribute = esc_attr( $attribute );
+						$attribute = hp\replace_tokens(
+							array_map(
+								function( $token ) {
+									return is_scalar( $token ) ? esc_attr( $token ) : $token;
+								},
+								$tokens
+							),
+							$matches[4],
+							true
+						);
 					}
 
 					$quote = $matches[3] ? $matches[3] : '"';
