@@ -3,6 +3,7 @@ name: Compile assets
 on:
   push:
     branches-ignore: [ main, master ]
+    paths: [ '**.less', '**.css', '**.js' ]
 
   workflow_dispatch:
 

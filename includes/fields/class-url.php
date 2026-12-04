@@ -65,7 +65,7 @@ class URL extends Text {
 	 */
 	protected function set_display_template( $display_template ) {
 		if ( strpos( $display_template, '<a ' ) === false && ! hp\has_shortcode( $display_template ) ) {
-			$display_template = str_replace( '%value%', '<a href="%value%">%value%</a>', $display_template );
+			$display_template = preg_replace( '/%value%(?![^<]*>)/', '<a href="%value%">%value%</a>', $display_template );
 		}
 
 		$this->display_template = $display_template;

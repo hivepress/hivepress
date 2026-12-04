@@ -18,12 +18,13 @@ return [
 
 		'fields'  => [
 			'template' => [
-				'label'    => esc_html__( 'Template', 'hivepress' ),
-				'type'     => 'select',
-				'options'  => 'templates',
-				'required' => true,
-				'_alias'   => 'post_name',
-				'_order'   => 10,
+				'label'       => esc_html__( 'Template', 'hivepress' ),
+				'description' => esc_html__( 'Choose a page to override its default layout with this template.', 'hivepress' ),
+				'type'        => 'select',
+				'options'     => 'templates',
+				'required'    => true,
+				'_alias'      => 'post_name',
+				'_order'      => 10,
 			],
 		],
 	],
@@ -34,12 +35,13 @@ return [
 
 		'fields' => [
 			'event' => [
-				'label'    => esc_html__( 'Event', 'hivepress' ),
-				'type'     => 'select',
-				'options'  => 'emails',
-				'required' => true,
-				'_alias'   => 'post_name',
-				'_order'   => 10,
+				'label'       => esc_html__( 'Event', 'hivepress' ),
+				'description' => esc_html__( 'Choose an event to override its default email notification with this one.', 'hivepress' ),
+				'type'        => 'select',
+				'options'     => 'emails',
+				'required'    => true,
+				'_alias'      => 'post_name',
+				'_order'      => 10,
 			],
 		],
 	],

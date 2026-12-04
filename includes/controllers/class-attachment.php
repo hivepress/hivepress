@@ -179,6 +179,13 @@ final class Attachment extends Controller {
 			return hp\rest_error( 400, sprintf( esc_html__( 'Only %s files are allowed.', 'hivepress' ), strtoupper( implode( ', ', $parent_field->get_formats() ) ) ) );
 		}
 
+		// Check file size.
+		if ( $_FILES['file']['size'] > $parent_field->get_max_size() ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- REST API request with WordPress REST nonce check; the file array is set by PHP for every upload.
+
+			/* translators: %s: file size. */
+			return hp\rest_error( 400, sprintf( esc_html__( 'The file size must not exceed %s.', 'hivepress' ), size_format( $parent_field->get_max_size() ) ) );
+		}
+
 		// Get file callback.
 		$file_callback = null;
 

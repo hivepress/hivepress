@@ -4,7 +4,7 @@ Tags: business directory, classifieds, directory, directory plugin, listings
 Requires at least: 5.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.3
+Stable tag: 1.8.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -14,7 +14,7 @@ A simple yet powerful plugin to create a business directory, job board, real est
 
 HivePress is an all-in-one directory plugin that allows you to create any type of listing website. From business directories and job boards to real estate listings, classified ads, or staff directories – HivePress has got you covered.
 
-[Demo](https://listinghive.hivepress.io/) | [Themes](https://hivepress.io/themes/?utm_medium=referral&utm_source=wordpress.org) | [Extensions](https://hivepress.io/extensions/?utm_medium=referral&utm_source=wordpress.org) | [Docs](https://help.hivepress.io/) | [Support](https://community.hivepress.io/)
+[Demo](https://listinghive.hivepress.io/) | [Themes](https://hivepress.io/themes/?utm_medium=referral&utm_source=wordpress.org) | [Extensions](https://hivepress.io/extensions/?utm_medium=referral&utm_source=wordpress.org) | [Docs](https://docs.hivepress.io) | [Support](https://community.hivepress.io/)
 
 It’s a highly customizable directory plugin with flexible custom fields and monetization options available, allowing you to create a directory website for any niche and business model. Moreover, if you’re familiar with coding, HivePress also offers developer-friendly tools and resources, making it easy to customize or extend its functionality.
 
@@ -103,11 +103,11 @@ HivePress is extensible by design, which means you can build websites with diffe
 Since HivePress is open-source and has a flexible API, there is a growing ecosystem of custom-built HivePress extensions and ready-made code snippets shared by developers on the [community forum](https://community.hivepress.io/). Therefore, the above list of add-ons is not exhaustive, and you can benefit from third-party HivePress solutions or even contribute by developing your own.
 
 = Help when you need it =
-This directory plugin is directly supported by its developers, the people who know it best, so any issues are handled with a deep understanding of how it works. Plus, there’s an [AI Assistant](https://www.chatbase.co/PdfFucPZ0vUmh3dfM-oe1/help) familiar with all the resources and solutions we’ve provided over the years, ready to assist you 24/7, from help with setting up to general developer guidance.
+This directory plugin is directly supported by its developers, the people who know it best, so any issues are handled with a deep understanding of how it works. Plus, there’s an [AI Assistant](https://docs.hivepress.io/ai-assistant/) familiar with all the resources and solutions we’ve provided over the years, ready to assist you 24/7, from help with setting up to general developer guidance.
 
 Beyond support, HivePress comes with various resources to help you along the way:
 
-- A comprehensive [knowledge base](https://help.hivepress.io/) where you can find guidance and solutions to the most common issues.
+- A comprehensive [knowledge base](https://docs.hivepress.io) where you can find guidance and solutions to the most common issues.
 - The [HivePress blog](https://hivepress.io/blog/?utm_medium=referral&utm_source=wordpress.org), where we post detailed tutorials on how to build and monetize directory websites for different niches.
 - A [YouTube channel](https://www.youtube.com/hivepress) with detailed video courses and screencasts about setting up and using HivePress with its themes.
 - A collection of ready-made [code snippets](https://gist.github.com/search?q=user%3Ahivepress) that you can simply copy and paste to customize HivePress functionality.

@@ -40,12 +40,6 @@ final class Admin extends Component {
 	 */
 	public function __construct( $args = [] ) {
 
-		// Register post types.
-		add_action( 'init', [ $this, 'register_post_types' ] );
-
-		// Register taxonomies.
-		add_action( 'init', [ $this, 'register_taxonomies' ] );
-
 		// Share usage data.
 		add_action( 'hivepress/v1/events/weekly', [ $this, 'share_usage_data' ] );
 
@@ -109,24 +103,6 @@ final class Admin extends Component {
 		}
 
 		parent::__construct( $args );
-	}
-
-	/**
-	 * Registers post types.
-	 */
-	public function register_post_types() {
-		foreach ( hivepress()->get_config( 'post_types' ) as $type => $args ) {
-			register_post_type( hp\prefix( $type ), $args );
-		}
-	}
-
-	/**
-	 * Registers taxonomies.
-	 */
-	public function register_taxonomies() {
-		foreach ( hivepress()->get_config( 'taxonomies' ) as $taxonomy => $args ) {
-			register_taxonomy( hp\prefix( $taxonomy ), hp\prefix( $args['post_type'] ), $args );
-		}
 	}
 
 	/**
@@ -940,7 +916,8 @@ final class Admin extends Component {
 			// Set extension URLs.
 			$extensions = array_map(
 				function ( $extension ) use ( $referral, $purchases, $license_key ) {
-					$path = preg_replace( '/^hivepress-/', '', $extension['slug'] ) . '/?utm_medium=referral&utm_source=dashboard';
+					$slug = preg_replace( '/^hivepress-/', '', $extension['slug'] );
+					$path = $slug . '/?utm_medium=referral&utm_source=dashboard';
 
 					if ( $referral ) {
 						$path .= '&ref=' . $referral;
@@ -954,7 +931,7 @@ final class Admin extends Component {
 						$extension,
 						[
 							'buy_url'     => 'https://hivepress.io/extensions/' . $path,
-							'docs_url'    => 'https://hivepress.io/docs/extensions/' . $path,
+							'docs_url'    => 'https://docs.hivepress.io/extensions/' . $slug . '/',
 							'support_url' => 'https://community.hivepress.io/?utm_medium=referral&utm_source=dashboard',
 						]
 					);
@@ -1182,6 +1159,12 @@ final class Admin extends Component {
 					// Set field aliases.
 					foreach ( $args['fields'] as $field_name => $field ) {
 						if ( ! isset( $field['_alias'] ) ) {
+
+							// Set field relation.
+							if ( ! isset( $field['_external'] ) && hp\get_array_value( hp\get_array_value( $field, 'option_args' ), 'taxonomy' ) ) {
+								$field['_relation'] = 'many_to_many';
+							}
+
 							$args['fields'][ $field_name ] = array_merge(
 								$field,
 								[
@@ -1291,7 +1274,7 @@ final class Admin extends Component {
 
 						// Update field value.
 						if ( $field->get_arg( '_external' ) ) {
-							$taxonomy = hp\get_array_value( $field->get_arg( 'option_args' ), 'taxonomy' );
+							$taxonomy = $field->get_arg( '_relation' ) === 'many_to_many' ? hp\get_array_value( $field->get_arg( 'option_args' ), 'taxonomy' ) : null;
 
 							if ( in_array( $field->get_value(), [ null, false ], true ) ) {
 								if ( $taxonomy ) {
@@ -1378,7 +1361,7 @@ final class Admin extends Component {
 						if ( isset( $args['defaults'] ) ) {
 							$value = hp\get_array_value( $args['defaults'], $field_name, '' );
 						} elseif ( $field->get_arg( '_external' ) ) {
-							$taxonomy = hp\get_array_value( $field->get_arg( 'option_args' ), 'taxonomy' );
+							$taxonomy = $field->get_arg( '_relation' ) === 'many_to_many' ? hp\get_array_value( $field->get_arg( 'option_args' ), 'taxonomy' ) : null;
 
 							if ( $taxonomy ) {
 								$value = wp_get_post_terms( $post->ID, $taxonomy, [ 'fields' => 'ids' ] );

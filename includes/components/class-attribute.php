@@ -2043,11 +2043,12 @@ final class Attribute extends Component {
 							];
 
 							$meta_box['fields']['moderated'] = [
-								'label'   => esc_html_x( 'Moderated', 'attribute', 'hivepress' ),
-								'caption' => esc_html__( 'Manually approve changes', 'hivepress' ),
-								'type'    => 'checkbox',
-								'_parent' => 'editable',
-								'_order'  => 30,
+								'label'       => esc_html_x( 'Moderated', 'attribute', 'hivepress' ),
+								'caption'     => esc_html__( 'Manually approve changes', 'hivepress' ),
+								'description' => esc_html__( 'Check this option to send the entry for review each time the attribute value is changed.', 'hivepress' ),
+								'type'        => 'checkbox',
+								'_parent'     => 'editable',
+								'_order'      => 30,
 							];
 						} elseif ( 'attribute_display' === $meta_box_name ) {
 							$meta_box['fields']['related'] = [

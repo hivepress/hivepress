@@ -2,7 +2,7 @@
 
 HivePress is an easy-to-use, extensible, and highly customizable plugin that allows you to create any type of directory website.
 
-[Demo](https://listinghive.hivepress.io/) | [Themes](https://hivepress.io/themes/?utm_medium=referral&utm_source=github.com) | [Extensions](https://hivepress.io/extensions/?utm_medium=referral&utm_source=github.com) | [Docs](https://help.hivepress.io/) | [Support](https://community.hivepress.io/)
+[Demo](https://listinghive.hivepress.io/) | [Themes](https://hivepress.io/themes/?utm_medium=referral&utm_source=github.com) | [Extensions](https://hivepress.io/extensions/?utm_medium=referral&utm_source=github.com) | [Docs](https://docs.hivepress.io) | [Support](https://community.hivepress.io/)
 
 Whether it’s a business directory, job board, real estate, classified ads, or staff directory, HivePress is an excellent choice for it!
 
@@ -36,7 +36,7 @@ Enhance your website functionality with just a few clicks using HivePress extens
 HivePress comes with a free [ListingHive](https://hivepress.io/themes/listinghive/?utm_medium=referral&utm_source=github.com) theme that is fully compatible with HivePress and its official extensions. Also, there are a few [premium themes](https://hivepress.io/themes/?utm_medium=referral&utm_source=github.com) with more tailored design and functionality for various directory and marketplace niches.
 
 ## Developer Features
-If you have at least basic coding skills, then look no further because HivePress is powered by a highly customizable and extensible [framework](https://docs.hivepress.io/developer-docs/) for directory websites:
+If you have at least basic coding skills, then look no further because HivePress is powered by a highly customizable and extensible [framework](https://docs.hivepress.io/development/) for directory websites:
 
 - **Structured Code** - We follow the WordPress coding standards, so the codebase is well-structured and readable.
 - **Easy Theming** - Styling and overriding layouts is very intuitive due to block-based templates and BEM CSS notation.

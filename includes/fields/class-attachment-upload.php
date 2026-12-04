@@ -47,6 +47,13 @@ class Attachment_Upload extends Field {
 	protected $max_files = 1;
 
 	/**
+	 * Maximum file size in megabytes.
+	 *
+	 * @var int
+	 */
+	protected $max_size;
+
+	/**
 	 * Prevent direct URL access?
 	 *
 	 * @var bool
@@ -77,6 +84,14 @@ class Attachment_Upload extends Field {
 						'options'  => 'mime_types',
 						'multiple' => true,
 						'_order'   => 110,
+					],
+
+					'max_size'  => [
+						'label'       => esc_html__( 'Maximum File Size (MB)', 'hivepress' ),
+						'description' => esc_html__( 'Leave blank to use the maximum size allowed by the server.', 'hivepress' ),
+						'type'        => 'number',
+						'min_value'   => 1,
+						'_order'      => 115,
 					],
 
 					'protected' => [
@@ -200,6 +215,17 @@ class Attachment_Upload extends Field {
 	 */
 	final public function get_max_files() {
 		return $this->max_files;
+	}
+
+	/**
+	 * Gets the maximum allowed file size in bytes.
+	 *
+	 * @return int
+	 */
+	final public function get_max_size() {
+		$max_size = (int) $this->max_size * MB_IN_BYTES;
+
+		return $max_size > 0 ? min( $max_size, wp_max_upload_size() ) : wp_max_upload_size();
 	}
 
 	/**
@@ -350,13 +376,13 @@ class Attachment_Upload extends Field {
 					'data-component' => 'file-upload',
 					'data-name'      => hp\unprefix( $this->name ),
 					'data-url'       => esc_url( hivepress()->router->get_url( 'attachment_upload_action' ) ),
-					'data-max-size'  => wp_max_upload_size(),
+					'data-max-size'  => $this->get_max_size(),
 					'data-max-files' => $this->multiple ? $this->max_files : '',
 
 					'data-messages'  => wp_json_encode(
 						[
 							/* translators: %s: file size. */
-							'max_size'  => sprintf( esc_html__( 'The file size must not exceed %s.', 'hivepress' ), size_format( wp_max_upload_size() ) ),
+							'max_size'  => sprintf( esc_html__( 'The file size must not exceed %s.', 'hivepress' ), size_format( $this->get_max_size() ) ),
 							/* translators: %s: files number. */
 							'max_files' => sprintf( esc_html__( 'Only up to %s files can be uploaded.', 'hivepress' ), number_format_i18n( $this->max_files ) ),
 						]

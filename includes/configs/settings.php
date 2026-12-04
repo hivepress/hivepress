@@ -86,10 +86,11 @@ return [
 					],
 
 					'listing_enable_image_preview'     => [
-						'label'   => hivepress()->translator->get_string( 'images' ),
-						'caption' => esc_html__( 'Enable gallery preview', 'hivepress' ),
-						'type'    => 'checkbox',
-						'_order'  => 70,
+						'label'       => hivepress()->translator->get_string( 'images' ),
+						'caption'     => esc_html__( 'Enable gallery preview', 'hivepress' ),
+						'description' => esc_html__( 'Check this option to allow browsing images in search results without opening the page.', 'hivepress' ),
+						'type'        => 'checkbox',
+						'_order'      => 70,
 					],
 
 					'listing_enable_image_zoom'        => [
@@ -242,6 +243,7 @@ return [
 
 					'vendor_display_name'      => [
 						'label'       => esc_html_x( 'Display Name', 'noun', 'hivepress' ),
+						'description' => esc_html__( 'Choose a vendor attribute to display as the vendor name instead of the user name.', 'hivepress' ),
 						'placeholder' => esc_html__( 'User Name', 'hivepress' ),
 						'type'        => 'select',
 						'options'     => 'posts',
@@ -291,10 +293,11 @@ return [
 
 				'fields' => [
 					'vendor_enable_registration' => [
-						'label'   => esc_html__( 'Registration', 'hivepress' ),
-						'caption' => esc_html__( 'Allow direct registration', 'hivepress' ),
-						'type'    => 'checkbox',
-						'_order'  => 10,
+						'label'       => esc_html__( 'Registration', 'hivepress' ),
+						'caption'     => esc_html__( 'Allow direct registration', 'hivepress' ),
+						'description' => esc_html__( 'Check this option to allow users to register as vendors without adding a listing first.', 'hivepress' ),
+						'type'        => 'checkbox',
+						'_order'      => 10,
 					],
 				],
 			],
