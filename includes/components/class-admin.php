@@ -1159,6 +1159,12 @@ final class Admin extends Component {
 					// Set field aliases.
 					foreach ( $args['fields'] as $field_name => $field ) {
 						if ( ! isset( $field['_alias'] ) ) {
+
+							// Set field relation.
+							if ( ! isset( $field['_external'] ) && hp\get_array_value( hp\get_array_value( $field, 'option_args' ), 'taxonomy' ) ) {
+								$field['_relation'] = 'many_to_many';
+							}
+
 							$args['fields'][ $field_name ] = array_merge(
 								$field,
 								[
@@ -1268,7 +1274,7 @@ final class Admin extends Component {
 
 						// Update field value.
 						if ( $field->get_arg( '_external' ) ) {
-							$taxonomy = hp\get_array_value( $field->get_arg( 'option_args' ), 'taxonomy' );
+							$taxonomy = $field->get_arg( '_relation' ) === 'many_to_many' ? hp\get_array_value( $field->get_arg( 'option_args' ), 'taxonomy' ) : null;
 
 							if ( in_array( $field->get_value(), [ null, false ], true ) ) {
 								if ( $taxonomy ) {
@@ -1355,7 +1361,7 @@ final class Admin extends Component {
 						if ( isset( $args['defaults'] ) ) {
 							$value = hp\get_array_value( $args['defaults'], $field_name, '' );
 						} elseif ( $field->get_arg( '_external' ) ) {
-							$taxonomy = hp\get_array_value( $field->get_arg( 'option_args' ), 'taxonomy' );
+							$taxonomy = $field->get_arg( '_relation' ) === 'many_to_many' ? hp\get_array_value( $field->get_arg( 'option_args' ), 'taxonomy' ) : null;
 
 							if ( $taxonomy ) {
 								$value = wp_get_post_terms( $post->ID, $taxonomy, [ 'fields' => 'ids' ] );
