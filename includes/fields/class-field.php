@@ -582,22 +582,26 @@ abstract class Field {
 		// Render output.
 		$output = '';
 
-		$parts = preg_split( '/(\s(?:href|src|action|formaction|xlink:href|style)\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'>]+))/i', (string) $this->display_template, -1, PREG_SPLIT_DELIM_CAPTURE );
+		$parts = preg_split( '/(\s[\w:.-]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s"\'>]+)(?=[^<]*>))/', (string) $this->display_template, -1, PREG_SPLIT_DELIM_CAPTURE );
 
 		foreach ( $parts as $index => $part ) {
 			if ( strpos( $part, '%' ) === false ) {
 				$output .= $part;
-			} elseif ( $index % 2 && preg_match( '/^([^=]+=\s*)(["\']?)(.*)\2$/s', $part, $matches ) ) {
-				$attribute = hp\replace_tokens( $tokens, $matches[3], true );
+			} elseif ( $index % 2 && preg_match( '/^(\s*([^=\s]+)\s*=\s*)(["\']?)(.*)\3$/s', $part, $matches ) ) {
+				$attribute = hp\replace_tokens( $tokens, $matches[4], true );
 
-				if ( $attribute !== $matches[3] ) {
-					if ( stripos( $matches[1], 'style' ) !== false ) {
+				if ( $attribute !== $matches[4] ) {
+					$name = strtolower( $matches[2] );
+
+					if ( 'style' === $name ) {
 						$attribute = esc_attr( safecss_filter_attr( $attribute ) );
-					} elseif ( strpbrk( strstr( $matches[3], '%', true ), ':/?#' ) === false ) {
+					} elseif ( in_array( $name, [ 'href', 'src', 'action', 'formaction', 'xlink:href' ], true ) && strpbrk( strstr( $matches[4], '%', true ), ':/?#' ) === false ) {
 						$attribute = esc_url( $attribute );
+					} else {
+						$attribute = esc_attr( $attribute );
 					}
 
-					$quote = $matches[2] ? $matches[2] : '"';
+					$quote = $matches[3] ? $matches[3] : '"';
 
 					$part = $matches[1] . $quote . $attribute . $quote;
 				}
