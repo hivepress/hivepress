@@ -60,6 +60,11 @@ final class Debug extends Component {
 	 */
 	public function alter_styles( $styles ) {
 
+		// Check screen.
+		if ( function_exists( 'get_current_screen' ) && get_current_screen() && get_current_screen()->is_block_editor() ) {
+			return $styles;
+		}
+
 		// Filter styles.
 		$styles = array_filter(
 			$styles,
