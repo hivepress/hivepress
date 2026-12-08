@@ -59,7 +59,8 @@ final class Editor extends Component {
 		if ( is_admin() ) {
 
 			// Enqueue editor styles.
-			add_action( 'admin_init', [ $this, 'enqueue_editor_styles' ] );
+			add_action( 'enqueue_block_assets', [ $this, 'enqueue_editor_styles' ], 5 );
+			add_action( 'admin_init', [ $this, 'add_editor_styles' ] );
 		}
 
 		parent::__construct( $args );
@@ -448,9 +449,26 @@ final class Editor extends Component {
 	 */
 	public function enqueue_editor_styles() {
 
-		// @todo remove when fixed in the theme framework.
-		if ( ! defined( 'REQUESTS_SILENCE_PSR0_DEPRECATIONS' ) ) {
-			define( 'REQUESTS_SILENCE_PSR0_DEPRECATIONS', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Constant defined by the Requests library in WordPress core, silences its deprecation notices.
+		// Check the editor iframe.
+		if ( wp_should_load_block_editor_scripts_and_styles() ) {
+			return;
+		}
+
+		foreach ( hivepress()->get_config( 'styles' ) as $style ) {
+			if ( in_array( 'editor', (array) hp\get_array_value( $style, 'scope' ), true ) ) {
+				hivepress()->asset->enqueue_style( $style );
+			}
+		}
+	}
+
+	/**
+	 * Adds editor styles to editors without iframe.
+	 */
+	public function add_editor_styles() {
+
+		// Check editor compatibility.
+		if ( is_wp_version_compatible( '7.1' ) ) {
+			return;
 		}
 
 		foreach ( hivepress()->get_config( 'styles' ) as $style ) {
