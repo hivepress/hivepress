@@ -14,13 +14,13 @@ return [
 	'fontawesome'       => [
 		'handle' => 'fontawesome',
 		'src'    => hivepress()->get_url() . '/assets/css/fontawesome/fontawesome.min.css',
-		'scope'  => [ 'frontend', 'backend' ],
+		'scope'  => [ 'frontend', 'backend', 'editor' ],
 	],
 
 	'fontawesome_solid' => [
 		'handle' => 'fontawesome-solid',
 		'src'    => hivepress()->get_url() . '/assets/css/fontawesome/solid.min.css',
-		'scope'  => [ 'frontend', 'backend' ],
+		'scope'  => [ 'frontend', 'backend', 'editor' ],
 	],
 
 	'fancybox'          => [

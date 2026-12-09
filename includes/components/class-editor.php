@@ -56,10 +56,14 @@ final class Editor extends Component {
 		// Register default blocks.
 		add_action( 'init', [ $this, 'register_default_blocks' ], 200 );
 
+		// Enqueue editor scripts.
+		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_editor_scripts' ] );
+
 		if ( is_admin() ) {
 
 			// Enqueue editor styles.
-			add_action( 'admin_init', [ $this, 'enqueue_editor_styles' ] );
+			add_action( 'enqueue_block_assets', [ $this, 'enqueue_editor_styles' ], 5 );
+			add_action( 'admin_init', [ $this, 'add_editor_styles' ] );
 		}
 
 		parent::__construct( $args );
@@ -116,7 +120,6 @@ final class Editor extends Component {
 			$block = [
 				'title'      => hp\get_array_value( $args, '_label', $class::get_meta( 'label' ) ),
 				'type'       => 'hivepress/' . $slug,
-				'script'     => 'hivepress-block-' . $slug,
 				'category'   => isset( $args['_label'] ) ? 'hivepress-template' : 'hivepress',
 				'attributes' => [],
 				'settings'   => [],
@@ -147,6 +150,9 @@ final class Editor extends Component {
 						if ( ! hp\get_array_value( $field_args, 'required', false ) && ! isset( $field_args['options'][''] ) ) {
 							$field_args['options'] = [ '' => '&mdash;' ] + $field_args['options'];
 						}
+
+						// Keep option order in JS.
+						$field_args['options'] = array_map( null, array_map( 'strval', array_keys( $field_args['options'] ) ), $field_args['options'] );
 					}
 
 					// Add attribute.
@@ -172,22 +178,20 @@ final class Editor extends Component {
 	 */
 	protected function register_block( $type, $args ) {
 
-		// Check compatibility.
-		if ( ! function_exists( 'register_block_type' ) ) {
-			return;
-		}
-
-		// Register block script.
-		wp_register_script( $args['script'], hivepress()->get_url() . '/assets/js/block.min.js', [ 'wp-blocks', 'wp-element', 'wp-components', 'wp-editor' ], hivepress()->get_version(), true );
-		wp_add_inline_script( $args['script'], 'var hivepressBlock = ' . wp_json_encode( $args ) . ';', 'before' );
-
 		// Register block type.
 		register_block_type(
 			$args['type'],
 			[
-				'editor_script'   => $args['script'],
+				'api_version'     => 3,
+				'title'           => $args['title'],
+				'category'        => $args['category'],
 				'render_callback' => [ $this, 'render_' . $type ],
 				'attributes'      => $args['attributes'],
+
+				'supports'        => [
+					'html'            => false,
+					'customClassName' => false,
+				],
 			]
 		);
 
@@ -322,10 +326,6 @@ final class Editor extends Component {
 			}
 		}
 
-		if ( $this->blocks ) {
-			wp_localize_script( hp\get_array_value( hp\get_first_array_value( $this->blocks ), 'script' ), 'hivepressBlocks', $this->blocks );
-		}
-
 		// Set template context.
 		$this->context = $template->get_context();
 
@@ -355,15 +355,9 @@ final class Editor extends Component {
 					$this->register_block( $block_type, $block );
 
 					// Add shortcode.
-					if ( function_exists( 'add_shortcode' ) ) {
-						add_shortcode( 'hivepress_' . $block_type, [ $this, 'render_' . $block_type ] );
-					}
+					add_shortcode( 'hivepress_' . $block_type, [ $this, 'render_' . $block_type ] );
 				}
 			}
-		}
-
-		if ( $this->blocks ) {
-			wp_localize_script( hp\get_array_value( hp\get_first_array_value( $this->blocks ), 'script' ), 'hivepressBlocks', $this->blocks );
 		}
 	}
 
@@ -444,18 +438,51 @@ final class Editor extends Component {
 	}
 
 	/**
+	 * Enqueues editor scripts.
+	 */
+	public function enqueue_editor_scripts() {
+		if ( $this->blocks ) {
+			wp_enqueue_script( 'hivepress-editor', hivepress()->get_url() . '/assets/js/editor.min.js', [ 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-html-entities', 'wp-server-side-render' ], hivepress()->get_version(), true );
+			wp_add_inline_script( 'hivepress-editor', 'var hivepressBlocks = ' . wp_json_encode( wp_list_sort( $this->blocks, 'title', 'ASC', true ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ';', 'before' );
+		}
+	}
+
+	/**
 	 * Enqueues editor styles.
 	 */
 	public function enqueue_editor_styles() {
 
-		// @todo remove when fixed in the theme framework.
-		if ( ! defined( 'REQUESTS_SILENCE_PSR0_DEPRECATIONS' ) ) {
-			define( 'REQUESTS_SILENCE_PSR0_DEPRECATIONS', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Constant defined by the Requests library in WordPress core, silences its deprecation notices.
+		// Check the editor iframe.
+		if ( wp_should_load_block_editor_scripts_and_styles() ) {
+			return;
 		}
 
 		foreach ( hivepress()->get_config( 'styles' ) as $style ) {
 			if ( in_array( 'editor', (array) hp\get_array_value( $style, 'scope' ), true ) ) {
-				add_editor_style( $style['src'] );
+				hivepress()->asset->enqueue_style( $style );
+			}
+		}
+	}
+
+	/**
+	 * Adds editor styles to editors without iframe.
+	 */
+	public function add_editor_styles() {
+
+		// Check editor compatibility.
+		if ( is_wp_version_compatible( '7.1' ) ) {
+			return;
+		}
+
+		foreach ( hivepress()->get_config( 'styles' ) as $style ) {
+			if ( in_array( 'editor', (array) hp\get_array_value( $style, 'scope' ), true ) ) {
+				$src = $style['src'];
+
+				if ( is_rtl() && hp\get_array_value( $style, 'rtl' ) ) {
+					$src = str_replace( '.min.css', '-rtl.min.css', $src );
+				}
+
+				add_editor_style( $src );
 			}
 		}
 	}

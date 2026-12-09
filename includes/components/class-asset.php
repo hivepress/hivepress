@@ -145,6 +145,23 @@ final class Asset extends Component {
 	}
 
 	/**
+	 * Enqueues style.
+	 *
+	 * @param array $style Style arguments.
+	 */
+	public function enqueue_style( $style ) {
+		wp_enqueue_style( $style['handle'], $style['src'], hp\get_array_value( $style, 'deps', [] ), hp\get_array_value( $style, 'version', hivepress()->get_version() ) );
+
+		if ( hp\get_array_value( $style, 'rtl' ) ) {
+			wp_style_add_data( $style['handle'], 'rtl', 'replace' );
+
+			if ( strpos( $style['src'], '.min.css' ) ) {
+				wp_style_add_data( $style['handle'], 'suffix', '.min' );
+			}
+		}
+	}
+
+	/**
 	 * Enqueues styles.
 	 */
 	public function enqueue_styles() {
@@ -167,15 +184,7 @@ final class Asset extends Component {
 
 		// Enqueue styles.
 		foreach ( $styles as $style ) {
-			wp_enqueue_style( $style['handle'], $style['src'], hp\get_array_value( $style, 'deps', [] ), hp\get_array_value( $style, 'version', hivepress()->get_version() ) );
-
-			if ( hp\get_array_value( $style, 'rtl' ) ) {
-				wp_style_add_data( $style['handle'], 'rtl', 'replace' );
-
-				if ( strpos( $style['src'], '.min.css' ) ) {
-					wp_style_add_data( $style['handle'], 'suffix', '.min' );
-				}
-			}
+			$this->enqueue_style( $style );
 		}
 	}
 

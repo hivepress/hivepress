@@ -126,7 +126,13 @@ final class Elementor_Widget extends \Elementor\Widget_Base {
 
 			if ( 'checkbox' === $field_args['type'] ) {
 				$field_args['type'] = 'switcher';
+			} elseif ( 'date' === $field_args['type'] ) {
+				$field_args['type']       = 'text';
+				$field_args['input_type'] = 'date';
 			} elseif ( isset( $field_args['options'] ) ) {
+				if ( 'radio' === $field_args['type'] ) {
+					$field_args['type'] = 'select';
+				}
 
 				// @todo replace temporary fix.
 				if ( isset( $field_args['source'] ) && ! is_array( $field_args['options'] ) ) {
