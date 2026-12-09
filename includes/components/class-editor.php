@@ -56,6 +56,9 @@ final class Editor extends Component {
 		// Register default blocks.
 		add_action( 'init', [ $this, 'register_default_blocks' ], 200 );
 
+		// Enqueue editor scripts.
+		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_editor_scripts' ] );
+
 		if ( is_admin() ) {
 
 			// Enqueue editor styles.
@@ -117,7 +120,6 @@ final class Editor extends Component {
 			$block = [
 				'title'      => hp\get_array_value( $args, '_label', $class::get_meta( 'label' ) ),
 				'type'       => 'hivepress/' . $slug,
-				'script'     => 'hivepress-block-' . $slug,
 				'category'   => isset( $args['_label'] ) ? 'hivepress-template' : 'hivepress',
 				'attributes' => [],
 				'settings'   => [],
@@ -178,15 +180,11 @@ final class Editor extends Component {
 			return;
 		}
 
-		// Register block script.
-		wp_register_script( $args['script'], hivepress()->get_url() . '/assets/js/block.min.js', [ 'wp-blocks', 'wp-element', 'wp-components', 'wp-editor' ], hivepress()->get_version(), true );
-		wp_add_inline_script( $args['script'], 'var hivepressBlock = ' . wp_json_encode( $args ) . ';', 'before' );
-
 		// Register block type.
 		register_block_type(
 			$args['type'],
 			[
-				'editor_script'   => $args['script'],
+				'api_version'     => 3,
 				'render_callback' => [ $this, 'render_' . $type ],
 				'attributes'      => $args['attributes'],
 			]
@@ -323,10 +321,6 @@ final class Editor extends Component {
 			}
 		}
 
-		if ( $this->blocks ) {
-			wp_localize_script( hp\get_array_value( hp\get_first_array_value( $this->blocks ), 'script' ), 'hivepressBlocks', $this->blocks );
-		}
-
 		// Set template context.
 		$this->context = $template->get_context();
 
@@ -361,10 +355,6 @@ final class Editor extends Component {
 					}
 				}
 			}
-		}
-
-		if ( $this->blocks ) {
-			wp_localize_script( hp\get_array_value( hp\get_first_array_value( $this->blocks ), 'script' ), 'hivepressBlocks', $this->blocks );
 		}
 	}
 
@@ -445,6 +435,16 @@ final class Editor extends Component {
 	}
 
 	/**
+	 * Enqueues editor scripts.
+	 */
+	public function enqueue_editor_scripts() {
+		if ( $this->blocks ) {
+			wp_enqueue_script( 'hivepress-block', hivepress()->get_url() . '/assets/js/block.min.js', [ 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-html-entities', 'wp-server-side-render' ], hivepress()->get_version(), true );
+			wp_localize_script( 'hivepress-block', 'hivepressBlocks', $this->blocks );
+		}
+	}
+
+	/**
 	 * Enqueues editor styles.
 	 */
 	public function enqueue_editor_styles() {
@@ -473,7 +473,13 @@ final class Editor extends Component {
 
 		foreach ( hivepress()->get_config( 'styles' ) as $style ) {
 			if ( in_array( 'editor', (array) hp\get_array_value( $style, 'scope' ), true ) ) {
-				add_editor_style( $style['src'] );
+				$src = $style['src'];
+
+				if ( is_rtl() && hp\get_array_value( $style, 'rtl' ) ) {
+					$src = str_replace( '.min.css', '-rtl.min.css', $src );
+				}
+
+				add_editor_style( $src );
 			}
 		}
 	}
