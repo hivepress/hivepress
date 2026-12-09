@@ -25,6 +25,28 @@
 					}
 				}
 			});
+
+			$(document).on('change', 'select[name=hp_template]', function() {
+				var editor = wp.data.select('core/editor'),
+					value = $(this).val();
+
+				if (!editor) {
+					return;
+				}
+
+				if (value) {
+					wp.data.dispatch('core/editor').unlockPostSaving('hp_template');
+
+					// Save new template.
+					if (value !== editor.getEditedPostSlug() && ['auto-draft', 'draft'].indexOf(editor.getEditedPostAttribute('status')) !== -1) {
+						wp.data.dispatch('core/editor').savePost();
+					}
+				} else {
+					wp.data.dispatch('core/editor').lockPostSaving('hp_template');
+				}
+			});
+
+			$('select[name=hp_template]').trigger('change');
 		}
 
 		// Notice
