@@ -960,7 +960,7 @@ final class Attribute extends Component {
 		foreach ( $attributes as $attribute_name => $attribute_args ) {
 
 			// @todo remove type check when supported.
-			if ( ( $attribute_args['searchable'] || $attribute_args['filterable'] ) && ! isset( $meta['settings'][ $attribute_name ] ) && in_array( $attribute_args['search_field']['type'], hivepress()->editor->get_setting_types(), true ) ) {
+			if ( ( $attribute_args['searchable'] || $attribute_args['filterable'] ) && ! isset( $meta['settings'][ $attribute_name ] ) && in_array( $attribute_args['search_field']['type'], [ 'text', 'number', 'date', 'select', 'radio', 'checkbox' ] ) ) {
 				$meta['settings'][ $attribute_name ] = $attribute_args['search_field'];
 			}
 		}
