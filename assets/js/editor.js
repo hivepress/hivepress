@@ -5,6 +5,8 @@
 		decodeEntities = wp.htmlEntities.decodeEntities,
 		useBlockProps = wp.blockEditor.useBlockProps,
 		InspectorControls = wp.blockEditor.InspectorControls,
+		ServerSideRender = wp.serverSideRender.ServerSideRender || wp.serverSideRender,
+		PanelBody = wp.components.PanelBody,
 		TextControl = wp.components.TextControl,
 		SelectControl = wp.components.SelectControl,
 		CheckboxControl = wp.components.CheckboxControl,
@@ -20,7 +22,6 @@
 
 	Object.values(hivepressBlocks).forEach(function (block) {
 		wp.blocks.registerBlockType(block.type, {
-			apiVersion: 3,
 			title: block.title,
 			category: block.category,
 			icon: icon,
@@ -66,15 +67,12 @@
 				});
 
 				return createElement('div', useBlockProps(),
-					createElement(wp.serverSideRender, {
+					createElement(ServerSideRender, {
 						block: props.name,
 						attributes: props.attributes,
 					}),
-					createElement(InspectorControls, {}, controls)
+					createElement(InspectorControls, {}, createElement(PanelBody, {}, controls))
 				);
-			},
-			save: function () {
-				return null;
 			},
 		});
 	});
