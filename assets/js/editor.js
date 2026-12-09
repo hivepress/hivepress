@@ -22,8 +22,6 @@
 
 	Object.values(hivepressBlocks).forEach(function (block) {
 		wp.blocks.registerBlockType(block.type, {
-			title: block.title,
-			category: block.category,
 			icon: icon,
 			edit: function (props) {
 				var controls = Object.keys(block.settings).map(function (fieldName) {

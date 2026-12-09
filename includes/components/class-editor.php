@@ -175,16 +175,13 @@ final class Editor extends Component {
 	 */
 	protected function register_block( $type, $args ) {
 
-		// Check compatibility.
-		if ( ! function_exists( 'register_block_type' ) ) {
-			return;
-		}
-
 		// Register block type.
 		register_block_type(
 			$args['type'],
 			[
 				'api_version'     => 3,
+				'title'           => $args['title'],
+				'category'        => $args['category'],
 				'render_callback' => [ $this, 'render_' . $type ],
 				'attributes'      => $args['attributes'],
 			]
@@ -440,7 +437,7 @@ final class Editor extends Component {
 	public function enqueue_editor_scripts() {
 		if ( $this->blocks ) {
 			wp_enqueue_script( 'hivepress-editor', hivepress()->get_url() . '/assets/js/editor.min.js', [ 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-html-entities', 'wp-server-side-render' ], hivepress()->get_version(), true );
-			wp_localize_script( 'hivepress-editor', 'hivepressBlocks', $this->blocks );
+			wp_add_inline_script( 'hivepress-editor', 'var hivepressBlocks = ' . wp_json_encode( $this->blocks ) . ';', 'before' );
 		}
 	}
 
