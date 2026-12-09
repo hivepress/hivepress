@@ -439,8 +439,8 @@ final class Editor extends Component {
 	 */
 	public function enqueue_editor_scripts() {
 		if ( $this->blocks ) {
-			wp_enqueue_script( 'hivepress-block', hivepress()->get_url() . '/assets/js/block.min.js', [ 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-html-entities', 'wp-server-side-render' ], hivepress()->get_version(), true );
-			wp_localize_script( 'hivepress-block', 'hivepressBlocks', $this->blocks );
+			wp_enqueue_script( 'hivepress-editor', hivepress()->get_url() . '/assets/js/editor.min.js', [ 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-html-entities', 'wp-server-side-render' ], hivepress()->get_version(), true );
+			wp_localize_script( 'hivepress-editor', 'hivepressBlocks', $this->blocks );
 		}
 	}
 
