@@ -150,6 +150,9 @@ final class Editor extends Component {
 						if ( ! hp\get_array_value( $field_args, 'required', false ) && ! isset( $field_args['options'][''] ) ) {
 							$field_args['options'] = [ '' => '&mdash;' ] + $field_args['options'];
 						}
+
+						// Keep option order in JS.
+						$field_args['options'] = array_map( null, array_map( 'strval', array_keys( $field_args['options'] ) ), $field_args['options'] );
 					}
 
 					// Add attribute.
@@ -440,7 +443,7 @@ final class Editor extends Component {
 	public function enqueue_editor_scripts() {
 		if ( $this->blocks ) {
 			wp_enqueue_script( 'hivepress-editor', hivepress()->get_url() . '/assets/js/editor.min.js', [ 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-html-entities', 'wp-server-side-render' ], hivepress()->get_version(), true );
-			wp_add_inline_script( 'hivepress-editor', 'var hivepressBlocks = ' . wp_json_encode( $this->blocks, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ';', 'before' );
+			wp_add_inline_script( 'hivepress-editor', 'var hivepressBlocks = ' . wp_json_encode( wp_list_sort( $this->blocks, 'title', 'ASC', true ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ';', 'before' );
 		}
 	}
 

@@ -46,14 +46,14 @@
 							},
 						};
 
-					if (field.type === 'number') {
-						controlProps.type = 'number';
-					} else if (field.type === 'select') {
+					if (field.type === 'number' || field.type === 'date') {
+						controlProps.type = field.type;
+					} else if (field.type === 'select' || field.type === 'radio') {
 						controlType = SelectControl;
-						controlProps.options = Object.keys(field.options || {}).map(function (optionName) {
+						controlProps.options = (field.options || []).map(function (option) {
 							return {
-								label: decodeEntities(field.options[optionName]),
-								value: optionName,
+								label: decodeEntities(option[1]),
+								value: option[0],
 							};
 						});
 					} else if (field.type === 'checkbox') {
