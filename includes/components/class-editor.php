@@ -184,6 +184,11 @@ final class Editor extends Component {
 				'category'        => $args['category'],
 				'render_callback' => [ $this, 'render_' . $type ],
 				'attributes'      => $args['attributes'],
+
+				'supports'        => [
+					'html'            => false,
+					'customClassName' => false,
+				],
 			]
 		);
 
@@ -437,7 +442,7 @@ final class Editor extends Component {
 	public function enqueue_editor_scripts() {
 		if ( $this->blocks ) {
 			wp_enqueue_script( 'hivepress-editor', hivepress()->get_url() . '/assets/js/editor.min.js', [ 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-html-entities', 'wp-server-side-render' ], hivepress()->get_version(), true );
-			wp_add_inline_script( 'hivepress-editor', 'var hivepressBlocks = ' . wp_json_encode( $this->blocks ) . ';', 'before' );
+			wp_add_inline_script( 'hivepress-editor', 'var hivepressBlocks = ' . wp_json_encode( $this->blocks, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ) . ';', 'before' );
 		}
 	}
 
