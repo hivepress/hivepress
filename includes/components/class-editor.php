@@ -87,6 +87,15 @@ final class Editor extends Component {
 	}
 
 	/**
+	 * Gets field types supported in block settings.
+	 *
+	 * @return array
+	 */
+	public function get_setting_types() {
+		return [ 'text', 'number', 'date', 'select', 'radio', 'checkbox' ];
+	}
+
+	/**
 	 * Checks if block preview mode is enabled.
 	 *
 	 * @return bool
