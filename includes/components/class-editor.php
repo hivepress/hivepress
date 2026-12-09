@@ -352,9 +352,7 @@ final class Editor extends Component {
 					$this->register_block( $block_type, $block );
 
 					// Add shortcode.
-					if ( function_exists( 'add_shortcode' ) ) {
-						add_shortcode( 'hivepress_' . $block_type, [ $this, 'render_' . $block_type ] );
-					}
+					add_shortcode( 'hivepress_' . $block_type, [ $this, 'render_' . $block_type ] );
 				}
 			}
 		}

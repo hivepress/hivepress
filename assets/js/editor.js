@@ -65,11 +65,13 @@
 				});
 
 				return createElement('div', useBlockProps(),
-					createElement(ServerSideRender, {
+					block.category === 'hivepress-template' ? createElement('div', {
+						className: 'hp-block__placeholder'
+					}, createElement('span', {}, block.title)) : createElement(ServerSideRender, {
 						block: props.name,
 						attributes: props.attributes,
 					}),
-					createElement(InspectorControls, {}, createElement(PanelBody, {}, controls))
+					controls.length > 0 && createElement(InspectorControls, {}, createElement(PanelBody, {}, controls))
 				);
 			},
 		});
