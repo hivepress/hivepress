@@ -2201,24 +2201,38 @@ final class Attribute extends Component {
 	 */
 	public function set_search_query( $query ) {
 
+		// Get search parameters.
+		$search_params     = $query->get( 'hp_search_params' );
+		$has_search_params = is_array( $search_params );
+
 		// Check query.
-		if ( ! $query->is_main_query() && ! $query->get( 'hp_main' ) ) {
+		if ( ! $query->is_main_query() && ! $query->get( 'hp_main' ) && ! $has_search_params ) {
 			return;
 		}
 
 		// Get model.
 		$model = null;
 
-		foreach ( $this->get_models( 'post' ) as $model_name ) {
-			if ( is_post_type_archive( hp\prefix( $model_name ) ) || $this->get_term_id( $model_name ) ) {
-				$model = $model_name;
+		if ( $has_search_params ) {
+			$model = hp\unprefix( $query->get( 'post_type' ) );
 
-				break;
+			if ( ! is_string( $model ) || ! in_array( $model, $this->get_models( 'post' ), true ) ) {
+				return;
 			}
-		}
+		} else {
+			foreach ( $this->get_models( 'post' ) as $model_name ) {
+				if ( is_post_type_archive( hp\prefix( $model_name ) ) || $this->get_term_id( $model_name ) ) {
+					$model = $model_name;
 
-		if ( empty( $model ) ) {
-			return;
+					break;
+				}
+			}
+
+			if ( empty( $model ) ) {
+				return;
+			}
+
+			$search_params = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Filters the search query by the request values, nothing is saved.
 		}
 
 		if ( $query->is_main_query() ) {
@@ -2242,29 +2256,31 @@ final class Attribute extends Component {
 
 		if ( $query->is_main_query() ) {
 			$category_id = $this->get_category_id( $model );
+		} elseif ( $has_search_params ) {
+			$category_id = absint( hp\get_array_value( $search_params, '_category' ) );
+		}
 
-			if ( $category_id ) {
+		if ( $category_id ) {
 
-				// Set category ID.
+			// Set category ID.
+			$tax_query[] = [
+				[
+					'taxonomy' => hp\prefix( $this->get_category_model( $model ) ),
+					'terms'    => $category_id,
+				],
+			];
+		} elseif ( $query->is_main_query() ) {
+
+			// Set term ID.
+			$term_id = $this->get_term_id( $model );
+
+			if ( $term_id ) {
 				$tax_query[] = [
 					[
-						'taxonomy' => hp\prefix( $this->get_category_model( $model ) ),
-						'terms'    => $category_id,
+						'taxonomy' => get_queried_object()->taxonomy,
+						'terms'    => $term_id,
 					],
 				];
-			} else {
-
-				// Set term ID.
-				$term_id = $this->get_term_id( $model );
-
-				if ( $term_id ) {
-					$tax_query[] = [
-						[
-							'taxonomy' => get_queried_object()->taxonomy,
-							'terms'    => $term_id,
-						],
-					];
-				}
 			}
 		}
 
@@ -2280,7 +2296,7 @@ final class Attribute extends Component {
 			if ( $sort_form ) {
 
 				// Set form values.
-				$sort_form->set_values( $_GET, true ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Sets the sorting form values from the query, nothing is saved.
+				$sort_form->set_values( $search_params, true );
 
 				if ( $sort_form->validate() ) {
 
@@ -2349,11 +2365,14 @@ final class Attribute extends Component {
 			}
 		}
 
+		// Check search.
+		$is_search = $query->is_search() || $has_search_params;
+
 		// Filter results.
-		if ( $query->is_search() ) {
+		if ( $is_search ) {
 
 			// Get attribute fields.
-			$attribute_fields = $this->get_attribute_fields( $model, $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Filters the search query by attribute values, nothing is saved.
+			$attribute_fields = $this->get_attribute_fields( $model, $search_params );
 
 			// Get query arguments.
 			$query_args = $this->get_query_args( $attribute_fields );
@@ -2374,7 +2393,7 @@ final class Attribute extends Component {
 		 */
 		do_action( 'hivepress/v1/models/' . $model . '/query', $query );
 
-		if ( $query->is_search() ) {
+		if ( $is_search ) {
 
 			/**
 			 * Fires when models are being searched. The dynamic part of the hook refers to the model name (e.g. `listing`, `vendor`).
