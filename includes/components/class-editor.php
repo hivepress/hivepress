@@ -77,7 +77,7 @@ final class Editor extends Component {
 	public function is_preview() {
 
 		/**
-		 * Filters the editor preview mode status.
+		 * Filters the editor preview mode status. It's enabled if blocks are rendered in an editor (e.g. the block editor), and allows displaying blocks that would be hidden otherwise (e.g. the login form for logged-in users). You can use this hook to enable the preview mode for third-party page builders.
 		 *
 		 * @hook hivepress/v1/components/editor/preview
 		 * @param {bool} $enabled Preview status.
