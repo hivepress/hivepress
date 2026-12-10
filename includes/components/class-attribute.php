@@ -2401,8 +2401,9 @@ final class Attribute extends Component {
 			 * @hook hivepress/v1/models/{model_name}/search
 			 * @param {WP_Query} $query Query object.
 			 * @param {array} $fields Search fields.
+			 * @param {array} $params Search parameters.
 			 */
-			do_action( 'hivepress/v1/models/' . $model . '/search', $query, $attribute_fields );
+			do_action( 'hivepress/v1/models/' . $model . '/search', $query, $attribute_fields, $search_params );
 		}
 
 		if ( $query->is_main_query() ) {
