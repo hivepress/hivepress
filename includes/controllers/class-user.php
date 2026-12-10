@@ -358,11 +358,11 @@ final class User extends Controller {
 		}
 
 		/**
-		 * Fires when a new user is registered.
+		 * Fires when a new user is registered via HivePress (e.g. via the registration form or social login). It's not fired if a user is created in another way (e.g. in the WordPress admin area).
 		 *
 		 * @hook hivepress/v1/models/user/register
 		 * @param {int} $user_id User ID.
-		 * @param {array} $values Form values.
+		 * @param {array} $values User values, including the plain-text password, so make sure not to store or log them.
 		 */
 		do_action( 'hivepress/v1/models/user/register', $user->get_id(), $form->get_values() );
 
@@ -469,7 +469,7 @@ final class User extends Controller {
 		if ( ! is_user_logged_in() ) {
 
 			/**
-			 * Fires when a user is being authenticated.
+			 * Fires before a user is logged in via HivePress (e.g. via the login form, or automatically after registration or password reset). At this point, the user is not logged in yet. It's not fired if a user logs in via the default WordPress login form.
 			 *
 			 * @hook hivepress/v1/models/user/login
 			 */
