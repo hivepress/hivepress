@@ -125,13 +125,11 @@ final class Vendor extends Controller {
 		// Get results.
 		$results = [];
 
-		if ( $request->get_param( 'context' ) === 'list' ) {
-			foreach ( $vendors as $vendor ) {
-				$results[] = [
-					'id'   => $vendor->get_id(),
-					'text' => $vendor->get_name(),
-				];
-			}
+		foreach ( $vendors as $vendor ) {
+			$results[] = [
+				'id'   => $vendor->get_id(),
+				'text' => $vendor->get_name(),
+			];
 		}
 
 		return hp\rest_response( 200, $results );

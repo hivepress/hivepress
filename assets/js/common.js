@@ -325,21 +325,44 @@ var hivepress = {
 						cache: true,
 						data: function (params) {
 							return {
+								's': params.term,
 								'search': params.term,
-								'context': 'list',
 								'parent_value': field.data('parent-value'),
+								'_page': params.page,
 								'_wpnonce': hivepressCoreData.apiNonce,
+
+								// @deprecated since core version 1.8.5.
+								'context': 'list',
 							};
 						},
 						processResults: function (response) {
-							var results = [];
+							var results = [],
+								more = false;
 
 							if (response && response.hasOwnProperty('data')) {
 								results = response.data;
+
+								if (results && results.hasOwnProperty('results')) {
+									more = results.page < results.total_pages;
+
+									results = $.map(results.results, function (result) {
+										return {
+											id: result.id,
+											text: result.title || result.name,
+										};
+									});
+								}
+							}
+
+							if (!Array.isArray(results)) {
+								results = [];
 							}
 
 							return {
 								results: results,
+								pagination: {
+									more: more,
+								},
 							};
 						},
 					},

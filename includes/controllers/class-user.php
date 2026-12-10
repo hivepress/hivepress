@@ -273,13 +273,11 @@ final class User extends Controller {
 		// Get results.
 		$results = [];
 
-		if ( $request->get_param( 'context' ) === 'list' ) {
-			foreach ( $users as $user ) {
-				$results[] = [
-					'id'   => $user->get_id(),
-					'text' => $user->get_username(),
-				];
-			}
+		foreach ( $users as $user ) {
+			$results[] = [
+				'id'   => $user->get_id(),
+				'text' => $user->get_username(),
+			];
 		}
 
 		return hp\rest_response( 200, $results );
