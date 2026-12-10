@@ -422,7 +422,24 @@ return [
 	'general'      => [
 		'title'    => hivepress()->translator->get_string( 'general_plural' ),
 		'_order'   => 995,
-		'sections' => [],
+
+		'sections' => [
+			'performance' => [
+				'title'  => hivepress()->translator->get_string( 'performance' ),
+				'_order' => 10,
+
+				'fields' => [
+					'enable_cache' => [
+						'label'       => esc_html__( 'Cache', 'hivepress' ),
+						'caption'     => esc_html__( 'Enable caching', 'hivepress' ),
+						'description' => esc_html__( 'Check this option to cache query results and other HivePress data for better performance.', 'hivepress' ),
+						'type'        => 'checkbox',
+						'default'     => true,
+						'_order'      => 10,
+					],
+				],
+			],
+		],
 	],
 
 	'integrations' => [

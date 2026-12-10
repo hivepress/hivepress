@@ -57,6 +57,9 @@ final class Cache extends Component {
 		add_action( 'hivepress/v1/models/comment/update', [ $this, 'clear_comment_cache' ], 1000, 2 );
 		add_action( 'hivepress/v1/models/comment/delete', [ $this, 'clear_comment_cache' ], 1000, 2 );
 
+		// Alter settings.
+		add_filter( 'hivepress/v1/settings', [ $this, 'alter_settings' ] );
+
 		parent::__construct( $args );
 	}
 
@@ -66,7 +69,11 @@ final class Cache extends Component {
 	 * @return bool
 	 */
 	protected function is_enabled() {
-		return ! defined( 'HP_CACHE' ) || HP_CACHE;
+		if ( defined( 'HP_CACHE' ) ) {
+			return (bool) HP_CACHE;
+		}
+
+		return (bool) get_option( 'hp_enable_cache', true );
 	}
 
 	/**
@@ -651,5 +658,19 @@ final class Cache extends Component {
 		if ( $comment->comment_post_ID ) {
 			$this->delete_post_cache( $comment->comment_post_ID, null, $group );
 		}
+	}
+
+	/**
+	 * Alters settings.
+	 *
+	 * @param array $settings Settings configuration.
+	 * @return array
+	 */
+	public function alter_settings( $settings ) {
+		if ( defined( 'HP_CACHE' ) ) {
+			unset( $settings['general']['sections']['performance']['fields']['enable_cache'] );
+		}
+
+		return $settings;
 	}
 }
