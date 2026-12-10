@@ -160,7 +160,7 @@ final class Core {
 		if ( get_option( 'hp_core_activated' ) || count( $this->extensions ) !== absint( get_option( 'hp_extensions_number' ) ) ) {
 
 			/**
-			 * Fires when HivePress plugin is activated.
+			 * Fires when HivePress plugin is activated, or if any of its extensions is activated or deactivated. It's fired on the first request after the activation, so it can be used to run setup routines (e.g. flushing permalinks) for HivePress and its extensions.
 			 *
 			 * @hook hivepress/v1/activate
 			 */
