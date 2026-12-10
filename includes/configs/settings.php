@@ -419,6 +419,12 @@ return [
 		],
 	],
 
+	'general'      => [
+		'title'    => hivepress()->translator->get_string( 'general_plural' ),
+		'_order'   => 995,
+		'sections' => [],
+	],
+
 	'integrations' => [
 		'title'    => esc_html__( 'Integrations', 'hivepress' ),
 		'_order'   => 1000,
