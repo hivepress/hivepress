@@ -131,7 +131,21 @@ class User extends Query {
 	 * @return array
 	 */
 	final protected function get_results( $args ) {
-		return get_users( $args );
+
+		// Query users.
+		$query = new \WP_User_Query(
+			array_merge(
+				$args,
+				[
+					'count_total' => ! empty( $args['paged'] ),
+				]
+			)
+		);
+
+		// Set total.
+		$this->total = $query->get_total();
+
+		return (array) $query->get_results();
 	}
 
 	/**
