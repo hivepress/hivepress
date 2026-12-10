@@ -175,7 +175,7 @@ abstract class Email {
 	final public function send() {
 
 		/**
-		 * Fires when a new email is sent. The dynamic part of the hook refers to the email name (e.g. `listing_expire`). You can check the available emails in the `includes/emails` directory of HivePress.
+		 * Fires before an email is sent, even if it's not sent afterwards (e.g. if the email content is empty). The email properties can't be changed at this point. The dynamic part of the hook refers to the email name (e.g. `listing_expire`). You can check the available emails in the `includes/emails` directory of HivePress and its extensions.
 		 *
 		 * @hook hivepress/v1/emails/{email_name}/send
 		 * @param {object} $email Email object.

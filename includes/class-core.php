@@ -187,10 +187,10 @@ final class Core {
 			if ( get_option( 'hp_core_version' ) ) {
 
 				/**
-				 * Fires when HivePress plugin is updated.
+				 * Fires when HivePress core plugin is updated, on the first request after the update. Extension updates don't trigger this hook. You can use the previous version to run upgrade routines conditionally.
 				 *
 				 * @hook hivepress/v1/update
-				 * @param {string} $version Previous version.
+				 * @param {string} $version Previous HivePress version.
 				 */
 				do_action( 'hivepress/v1/update', get_option( 'hp_core_version' ) );
 			}
