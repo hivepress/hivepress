@@ -30,6 +30,43 @@ final class Listing extends Controller {
 		$args = hp\merge_arrays(
 			[
 				'routes' => [
+
+					/**
+					 * @OA\Get(
+					 *     path="/listings",
+					 *     summary="Get listings",
+					 *     description="Gets published listings matching the search parameters, the same as on the listings search page. In addition to the default parameters, you can also use the search parameters added via the listing attributes or HivePress extensions. Pages beyond the last one return no results.",
+					 *     tags={"Listings"},
+					 *     @OA\Parameter(name="s", description="Search keywords.", in="query", @OA\Schema(type="string")),
+					 *     @OA\Parameter(name="_category", description="Category ID.", in="query", @OA\Schema(type="integer")),
+					 *     @OA\Parameter(name="_sort", description="Sort order, `title` or a sortable attribute name with the `__asc` or `__desc` suffix.", in="query", @OA\Schema(type="string")),
+					 *     @OA\Parameter(name="_page", description="Page number.", in="query", @OA\Schema(type="integer", minimum=1, default=1)),
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="Listings matching the search parameters.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(
+					 *             property="results",
+					 *             type="array",
+					 *             @OA\Items(
+					 *               allOf={
+					 *                 @OA\Schema(@OA\Property(property="id", type="integer", description="Listing ID.")),
+					 *                 @OA\Schema(ref="#/components/schemas/Listing")
+					 *               }
+					 *             )
+					 *           ),
+					 *           @OA\Property(property="page", type="integer", description="Current page number."),
+					 *           @OA\Property(property="per_page", type="integer", description="Number of listings per page."),
+					 *           @OA\Property(property="total", type="integer", description="Total number of listings."),
+					 *           @OA\Property(property="total_pages", type="integer", description="Total number of pages.")
+					 *         )
+					 *       )
+					 *     )
+					 * )
+					 */
 					'listings_resource'            => [
 						'path'   => '/listings',
 						'method' => 'GET',
@@ -272,45 +309,50 @@ final class Listing extends Controller {
 	 */
 	public function get_listings( $request ) {
 
-		// Check authentication.
-		if ( ! is_user_logged_in() ) {
-			return hp\rest_error( 401 );
-		}
-
-		// Check permissions.
-		if ( ! current_user_can( 'edit_others_posts' ) ) {
-			return hp\rest_error( 403 );
-		}
-
 		// Get search query.
-		$query = sanitize_text_field( $request->get_param( 'search' ) );
+		$search_query = $request->get_param( 's' );
 
-		if ( strlen( $query ) < 3 ) {
-			return hp\rest_error( 400 );
-		}
+		// Get pagination.
+		$page     = max( 1, intval( $request->get_param( '_page' ) ) );
+		$per_page = max( 1, absint( get_option( 'hp_listings_per_page' ) ) );
 
 		// Get listings.
 		$listings = Models\Listing::query()->filter(
 			[
 				'status' => 'publish',
 			]
-		)->search( $query )
-		->limit( 20 )
-		->get();
+		)->search( is_string( $search_query ) ? wp_slash( $search_query ) : '' )
+		->order( [ 'created_date' => 'desc' ] )
+		->limit( $per_page )
+		->paginate( $page )
+		->set_args(
+			[
+				'hp_search_params' => $request->get_params(),
+				'hp_archive'       => true,
+			]
+		)->get();
+
+		// Get total.
+		$total = $listings->get_total();
 
 		// Get results.
-		$results = [];
+		$results = array_map(
+			function( $listing ) {
+				return array_merge( [ 'id' => $listing->get_id() ], $listing->serialize() );
+			},
+			$listings->serialize()
+		);
 
-		if ( $request->get_param( 'context' ) === 'list' ) {
-			foreach ( $listings as $listing ) {
-				$results[] = [
-					'id'   => $listing->get_id(),
-					'text' => $listing->get_title(),
-				];
-			}
-		}
-
-		return hp\rest_response( 200, $results );
+		return hp\rest_response(
+			200,
+			[
+				'results'     => $results,
+				'page'        => $page,
+				'per_page'    => $per_page,
+				'total'       => $total,
+				'total_pages' => (int) ceil( $total / $per_page ),
+			]
+		);
 	}
 
 	/**
