@@ -2219,6 +2219,9 @@ final class Attribute extends Component {
 			if ( ! is_string( $model ) || ! in_array( $model, $this->get_models( 'post' ), true ) ) {
 				return;
 			}
+
+			// Enable query filters.
+			$query->set( 'suppress_filters', false );
 		} else {
 			foreach ( $this->get_models( 'post' ) as $model_name ) {
 				if ( is_post_type_archive( hp\prefix( $model_name ) ) || $this->get_term_id( $model_name ) ) {
