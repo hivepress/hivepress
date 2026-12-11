@@ -43,6 +43,10 @@ final class Admin extends Component {
 		// Share usage data.
 		add_action( 'hivepress/v1/events/weekly', [ $this, 'share_usage_data' ] );
 
+		// Initialize settings.
+		add_action( 'hivepress/v1/activate', [ $this, 'init_settings' ] );
+		add_action( 'hivepress/v1/update', [ $this, 'init_settings' ] );
+
 		if ( is_admin() ) {
 
 			// Add admin pages.
@@ -51,10 +55,6 @@ final class Admin extends Component {
 			// Order admin pages.
 			add_filter( 'custom_menu_order', '__return_true' );
 			add_filter( 'menu_order', [ $this, 'order_admin_pages' ] );
-
-			// Initialize settings.
-			add_action( 'hivepress/v1/activate', [ $this, 'init_settings' ] );
-			add_action( 'hivepress/v1/update', [ $this, 'init_settings' ] );
 
 			// Register settings.
 			add_action( 'admin_init', [ $this, 'register_settings' ] );
