@@ -60,7 +60,7 @@ abstract class Menu {
 		foreach ( hp\get_class_parents( static::class ) as $class ) {
 
 			/**
-			 * Filters the menu class meta. The class meta stores properties related to the menu type rather than a specific menu instance. The dynamic part of the hook refers to the menu name (e.g. `user_account`). You can check the available menus in the `includes/menus` directory of HivePress.
+			 * Filters the menu class meta. The class meta stores properties related to the menu type rather than a specific menu instance. The dynamic part of the hook refers to the menu name (e.g. `user_account`). The hook is also fired for all the parent menu classes, starting from the base one (e.g. use `menu` to filter all menus). You can check the available menus in the `includes/menus` directory of HivePress and its extensions.
 			 *
 			 * @hook hivepress/v1/menus/{menu_name}/meta
 			 * @param {array} $meta Class meta values.
@@ -84,7 +84,7 @@ abstract class Menu {
 		foreach ( hp\get_class_parents( static::class ) as $class ) {
 
 			/**
-			 * Filters the menu properties. The dynamic part of the hook refers to the menu name (e.g. `user_account`). You can check the available menus in the `includes/menus` directory of HivePress.
+			 * Filters the menu properties. The dynamic part of the hook refers to the menu name (e.g. `user_account`). The hook is also fired for all the parent menu classes, starting from the base one (e.g. use `menu` to filter all menus). You can check the available menus in the `includes/menus` directory of HivePress and its extensions.
 			 *
 			 * @hook hivepress/v1/menus/{menu_name}
 			 * @param {array} $props Menu properties.
@@ -115,7 +115,7 @@ abstract class Menu {
 		foreach ( hp\get_class_parents( static::class ) as $class ) {
 
 			/**
-			 * Filters menu items. At the time of this hook the menu context is already available. The dynamic part of the hook refers to the menu name (e.g. `user_account`). You can check the available menus in the `includes/menus` directory of HivePress.
+			 * Filters menu items. At the time of this hook the menu context is already available. The dynamic part of the hook refers to the menu name (e.g. `user_account`). The hook is also fired for all the parent menu classes, starting from the base one (e.g. use `menu` to filter all menus). You can check the available menus in the `includes/menus` directory of HivePress and its extensions.
 			 *
 			 * @hook hivepress/v1/menus/{menu_name}/items
 			 * @param {array} $items Menu items.

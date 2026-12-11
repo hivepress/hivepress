@@ -234,7 +234,7 @@ final class Core {
 	protected function setup_extensions() {
 
 		/**
-		 * Filters the directory paths of HivePress extensions. You can register a new extension by adding its directory path to the filtered array.
+		 * Filters the directory paths of HivePress extensions. Use this hook to register a custom extension: if its directory contains the main plugin file with the same name (e.g. `my-extension/my-extension.php`) and follows the same structure as HivePress, all the extension files (e.g. components, templates, forms) are loaded automatically.
 		 *
 		 * @hook hivepress/v1/extensions
 		 * @param {array} $paths Directory paths.

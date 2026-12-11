@@ -2399,12 +2399,12 @@ final class Attribute extends Component {
 		if ( $is_search ) {
 
 			/**
-			 * Fires when models are being searched. The dynamic part of the hook refers to the model name (e.g. `listing`, `vendor`).
+			 * Fires when models are being searched (e.g. if the search form is submitted). With this hook, you can add custom search criteria to the query. The dynamic part of the hook refers to the model name (e.g. `listing`, `vendor`).
 			 *
 			 * @hook hivepress/v1/models/{model_name}/search
 			 * @param {WP_Query} $query Query object.
-			 * @param {array} $fields Search fields.
-			 * @param {array} $params Search parameters.
+			 * @param {array} $fields Attribute fields with valid search values.
+			 * @param {array} $params Search parameters, not sanitized (e.g. from the search URL).
 			 */
 			do_action( 'hivepress/v1/models/' . $model . '/search', $query, $attribute_fields, $search_params );
 		}
