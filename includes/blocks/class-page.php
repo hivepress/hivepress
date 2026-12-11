@@ -37,6 +37,10 @@ class Page extends Container {
 			]
 		);
 
+		if ( $this->renderable && get_option( 'hp_enable_ajax_search' ) ) {
+			$this->attributes['data-block'] = $this->name;
+		}
+
 		parent::boot();
 	}
 
