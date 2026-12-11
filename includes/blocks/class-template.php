@@ -116,6 +116,12 @@ class Template extends Block {
 			}
 		}
 
+		// Set renderable flag.
+		if ( isset( $blocks['page_container'] ) && $class::get_meta( 'renderable' ) ) {
+			$blocks['page_container']['renderable'] = true;
+		}
+
+		// Set post content.
 		if ( isset( $content ) ) {
 			hivepress()->request->set_post( $content, false );
 		}

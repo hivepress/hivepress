@@ -18,6 +18,13 @@ defined( 'ABSPATH' ) || exit;
 class Page extends Container {
 
 	/**
+	 * Is renderable by itself (without outer HTML)?
+	 *
+	 * @var bool
+	 */
+	protected $renderable = false;
+
+	/**
 	 * Bootstraps block properties.
 	 */
 	protected function boot() {
@@ -42,7 +49,7 @@ class Page extends Container {
 		$output = '';
 
 		// Check render mode.
-		$is_render = get_option( 'hp_enable_ajax_search' ) && hp\get_array_value( $_GET, '_render' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only switches the page output format, nothing is saved.
+		$is_render = $this->renderable && get_option( 'hp_enable_ajax_search' ) && hp\get_array_value( $_GET, '_render' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only switches the page output format, nothing is saved.
 
 		if ( $is_render ) {
 

@@ -484,6 +484,12 @@ final class Attribute extends Component {
 				$this->models[ $model ]['searchable'] = false;
 			}
 
+			if ( $this->models[ $model ]['searchable'] ) {
+
+				// Set template meta.
+				add_filter( 'hivepress/v1/templates/' . $model . 's_view_page/meta', [ $this, 'set_template_meta' ], 1 );
+			}
+
 			// Add block settings.
 			add_filter( 'hivepress/v1/blocks/' . $model . 's/meta', [ $this, 'add_block_settings' ], 100 );
 
@@ -943,6 +949,18 @@ final class Attribute extends Component {
 
 		// Refresh permalinks.
 		hivepress()->router->flush_rewrite_rules();
+	}
+
+	/**
+	 * Sets template meta.
+	 *
+	 * @param array $meta Template meta.
+	 * @return array
+	 */
+	public function set_template_meta( $meta ) {
+		$meta['renderable'] = true;
+
+		return $meta;
 	}
 
 	/**
