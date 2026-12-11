@@ -35,7 +35,7 @@ final class Listing extends Controller {
 					 * @OA\Get(
 					 *     path="/listings",
 					 *     summary="Get listings",
-					 *     description="Gets published listings matching the search parameters, the same as on the listings search page. In addition to the default parameters, you can also use the search parameters added via the listing attributes or HivePress extensions. Pages beyond the last one return no results.",
+					 *     description="Gets published listings matching the search parameters, the same as on the listings search page. In addition to the default parameters, you can also use the search parameters added via the listing attributes or HivePress extensions. Pages beyond the last one return no results. Requires a user who can edit other users' posts (e.g. administrator or editor).",
 					 *     tags={"Listings"},
 					 *     @OA\Parameter(name="s", description="Search keywords.", in="query", @OA\Schema(type="string")),
 					 *     @OA\Parameter(name="_category", description="Category ID.", in="query", @OA\Schema(type="integer")),
@@ -309,6 +309,16 @@ final class Listing extends Controller {
 	 */
 	public function get_listings( $request ) {
 
+		// Check authentication.
+		if ( ! is_user_logged_in() ) {
+			return hp\rest_error( 401 );
+		}
+
+		// Check permissions.
+		if ( ! current_user_can( 'edit_others_posts' ) ) {
+			return hp\rest_error( 403 );
+		}
+
 		// Get search query.
 		$search_query = $request->get_param( 's' );
 
@@ -322,11 +332,11 @@ final class Listing extends Controller {
 				'status' => 'publish',
 			]
 		)->search( is_string( $search_query ) ? wp_slash( $search_query ) : '' )
-		->order( [ 'created_date' => 'desc' ] )
 		->limit( $per_page )
 		->paginate( $page )
 		->set_args(
 			[
+				'orderby'          => '',
 				'hp_search_params' => $request->get_params(),
 				'hp_archive'       => true,
 			]
