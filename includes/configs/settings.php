@@ -426,7 +426,7 @@ return [
 		'sections' => [
 			'performance' => [
 				'title'  => hivepress()->translator->get_string( 'performance' ),
-				'_order' => 10,
+				'_order' => 100,
 
 				'fields' => [
 					'enable_cache' => [
@@ -442,12 +442,12 @@ return [
 
 			'search'      => [
 				'title'  => hivepress()->translator->get_string( 'search_noun' ),
-				'_order' => 20,
+				'_order' => 10,
 
 				'fields' => [
 					'enable_ajax_search' => [
-						'label'   => esc_html__( 'AJAX Search', 'hivepress' ),
-						'caption' => esc_html__( 'Update search results without reloading the page', 'hivepress' ),
+						'label'   => hivepress()->translator->get_string( 'filter_form' ),
+						'caption' => esc_html__( 'Apply search filters automatically', 'hivepress' ),
 						'type'    => 'checkbox',
 						'default' => true,
 						'_order'  => 10,
