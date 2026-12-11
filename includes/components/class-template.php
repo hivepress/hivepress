@@ -62,6 +62,9 @@ final class Template extends Component {
 			add_filter( 'ocean_display_page_header', [ $this, 'remove_theme_header' ] );
 		}
 
+		// Alter settings.
+		add_filter( 'hivepress/v1/settings', [ $this, 'alter_settings' ] );
+
 		parent::__construct( $args );
 	}
 
@@ -342,5 +345,23 @@ final class Template extends Component {
 		}
 
 		return $display;
+	}
+
+	/**
+	 * Alters settings.
+	 *
+	 * @param array $settings Settings configuration.
+	 * @return array
+	 */
+	public function alter_settings( $settings ) {
+
+		// Get installation time.
+		$installed_time = absint( get_option( 'hp_installed_time' ) );
+
+		if ( $installed_time && $installed_time < strtotime( '2026-12-13' ) ) {
+			$settings['general']['sections']['search']['fields']['enable_ajax_search']['default'] = false;
+		}
+
+		return $settings;
 	}
 }

@@ -439,6 +439,21 @@ return [
 					],
 				],
 			],
+
+			'search'      => [
+				'title'  => hivepress()->translator->get_string( 'search_noun' ),
+				'_order' => 20,
+
+				'fields' => [
+					'enable_ajax_search' => [
+						'label'   => esc_html__( 'AJAX Search', 'hivepress' ),
+						'caption' => esc_html__( 'Update search results without reloading the page', 'hivepress' ),
+						'type'    => 'checkbox',
+						'default' => true,
+						'_order'  => 10,
+					],
+				],
+			],
 		],
 	],
 
