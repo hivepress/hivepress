@@ -140,4 +140,13 @@ class Term extends Query {
 	final protected function get_results( $args ) {
 		return get_terms( $args );
 	}
+
+	/**
+	 * Gets object count.
+	 *
+	 * @return int
+	 */
+	final public function get_count() {
+		return count( $this->get_ids() );
+	}
 }

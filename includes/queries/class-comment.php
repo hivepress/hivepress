@@ -140,7 +140,23 @@ class Comment extends Query {
 	 * @return array
 	 */
 	final protected function get_results( $args ) {
-		return get_comments( $args );
+
+		// Query comments.
+		$query = new \WP_Comment_Query();
+
+		$results = $query->query(
+			array_merge(
+				$args,
+				[
+					'no_found_rows' => empty( $args['paged'] ),
+				]
+			)
+		);
+
+		// Set total.
+		$this->total = $query->found_comments;
+
+		return $results;
 	}
 
 	/**

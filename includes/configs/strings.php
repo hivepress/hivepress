@@ -96,6 +96,7 @@ return [
 	'secondary_plural'                          => esc_html_x( 'Secondary', 'plural', 'hivepress' ),
 	'ternary_plural'                            => esc_html_x( 'Ternary', 'plural', 'hivepress' ),
 	'related_plural'                            => esc_html_x( 'Related', 'plural', 'hivepress' ),
+	'general_plural'                            => esc_html_x( 'General', 'plural', 'hivepress' ),
 	'by_items_number'                           => esc_html_x( 'Item Count', 'sort order', 'hivepress' ),
 	'by_name'                                   => esc_html_x( 'Name', 'sort order', 'hivepress' ),
 	'by_date_added'                             => esc_html_x( 'Date Added', 'sort order', 'hivepress' ),

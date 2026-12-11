@@ -148,13 +148,11 @@ final class Attribute extends Controller {
 		// Get results.
 		$results = [];
 
-		if ( $request->get_param( 'context' ) === 'list' ) {
-			foreach ( $terms as $id => $name ) {
-				$results[] = [
-					'id'   => $id,
-					'text' => html_entity_decode( $name ),
-				];
-			}
+		foreach ( $terms as $id => $name ) {
+			$results[] = [
+				'id'   => $id,
+				'text' => html_entity_decode( $name ),
+			];
 		}
 
 		return hp\rest_response( 200, $results );

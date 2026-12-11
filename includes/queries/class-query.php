@@ -48,6 +48,13 @@ abstract class Query implements \IteratorAggregate, \ArrayAccess, \Countable {
 	protected $objects = [];
 
 	/**
+	 * Total number of objects.
+	 *
+	 * @var int
+	 */
+	protected $total = 0;
+
+	/**
 	 * Is query already executed?
 	 *
 	 * @var bool
@@ -530,6 +537,31 @@ abstract class Query implements \IteratorAggregate, \ArrayAccess, \Countable {
 		}
 
 		return $count;
+	}
+
+	/**
+	 * Gets object count regardless of pagination.
+	 *
+	 * @return int
+	 */
+	public function get_total() {
+
+		// Check total.
+		if ( $this->executed && $this->total ) {
+			return $this->total;
+		}
+
+		// Reset query.
+		$query = clone $this;
+
+		$query->executed = false;
+		$query->objects  = [];
+
+		foreach ( [ 'limit', 'offset', 'paginate' ] as $name ) {
+			unset( $query->args[ $this->get_alias( $name ) ] );
+		}
+
+		return $query->get_count();
 	}
 
 	/**

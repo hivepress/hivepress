@@ -158,7 +158,26 @@ class Post extends Query {
 	 * @return array
 	 */
 	final protected function get_results( $args ) {
-		return get_posts( $args );
+
+		// Query posts.
+		$query = new \WP_Query();
+
+		$results = $query->query(
+			array_merge(
+				[
+					'posts_per_page' => -1,
+				],
+				$args,
+				[
+					'no_found_rows' => empty( $args['paged'] ),
+				]
+			)
+		);
+
+		// Set total.
+		$this->total = $query->found_posts;
+
+		return $results;
 	}
 
 	/**

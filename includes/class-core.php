@@ -160,7 +160,7 @@ final class Core {
 		if ( get_option( 'hp_core_activated' ) || count( $this->extensions ) !== absint( get_option( 'hp_extensions_number' ) ) ) {
 
 			/**
-			 * Fires when HivePress plugin is activated.
+			 * Fires when HivePress plugin is activated, or if any of its extensions is activated or deactivated. It's fired on the first request after the activation, so it can be used to run setup routines (e.g. flushing permalinks) for HivePress and its extensions.
 			 *
 			 * @hook hivepress/v1/activate
 			 */
@@ -187,10 +187,10 @@ final class Core {
 			if ( get_option( 'hp_core_version' ) ) {
 
 				/**
-				 * Fires when HivePress plugin is updated.
+				 * Fires when HivePress core plugin is updated, on the first request after the update. Extension updates don't trigger this hook. You can use the previous version to run upgrade routines conditionally.
 				 *
 				 * @hook hivepress/v1/update
-				 * @param {string} $version Previous version.
+				 * @param {string} $version Previous HivePress version.
 				 */
 				do_action( 'hivepress/v1/update', get_option( 'hp_core_version' ) );
 			}
@@ -234,7 +234,7 @@ final class Core {
 	protected function setup_extensions() {
 
 		/**
-		 * Filters the directory paths of HivePress extensions. You can register a new extension by adding its directory path to the filtered array.
+		 * Filters the directory paths of HivePress extensions. Use this hook to register a custom extension: if its directory contains the main plugin file with the same name (e.g. `my-extension/my-extension.php`) and follows the same structure as HivePress, all the extension files (e.g. components, templates, forms) are loaded automatically.
 		 *
 		 * @hook hivepress/v1/extensions
 		 * @param {array} $paths Directory paths.

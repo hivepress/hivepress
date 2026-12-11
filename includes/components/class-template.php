@@ -34,6 +34,9 @@ final class Template extends Component {
 
 		if ( is_admin() ) {
 
+			// Set default title.
+			add_filter( 'default_title', [ $this, 'set_default_title' ], 10, 2 );
+
 			// Add admin columns.
 			add_filter( 'manage_hp_template_posts_columns', [ $this, 'add_admin_columns' ] );
 		} else {
@@ -188,6 +191,21 @@ final class Template extends Component {
 				]
 			);
 		}
+	}
+
+	/**
+	 * Sets default title.
+	 *
+	 * @param string  $title Post title.
+	 * @param WP_Post $post Post object.
+	 * @return string
+	 */
+	public function set_default_title( $title, $post ) {
+		if ( 'hp_template' === $post->post_type ) {
+			$title = esc_html__( 'Template', 'hivepress' );
+		}
+
+		return $title;
 	}
 
 	/**

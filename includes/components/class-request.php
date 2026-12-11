@@ -156,7 +156,7 @@ final class Request extends Component {
 		$this->set_context( 'user', Models\User::query()->get_by_id( wp_get_current_user() ) );
 
 		/**
-		 * Filters the current request context. You can use this hook to store some request-specific values and retrieve them anywhere in the code with the `hivepress()->request->get_context( 'context_key' )` method.
+		 * Filters the current request context. You can use this hook to store some request-specific values and retrieve them later with the `hivepress()->request->get_context( 'context_key' )` method. It's fired only for logged-in users and non-REST requests, so make sure to provide a fallback if the context value is not set.
 		 *
 		 * @hook hivepress/v1/components/request/context
 		 * @param {array} $context Context values.

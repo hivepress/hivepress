@@ -74,7 +74,7 @@ abstract class Email {
 		foreach ( hp\get_class_parents( static::class ) as $class ) {
 
 			/**
-			 * Filters the email class meta. The class meta stores properties related to the email type rather than a specific email instance. For example, it stores the email description displayed on the email edit page. The dynamic part of the hook refers to the email name (e.g. `listing_expire`). You can check the available emails in the `includes/emails` directory of HivePress.
+			 * Filters the email class meta. The class meta stores properties related to the email type rather than a specific email instance. For example, it stores the email description displayed on the email edit page. The dynamic part of the hook refers to the email name (e.g. `listing_expire`). The hook is also fired for all the parent email classes, starting from the base one (e.g. use `email` to filter all emails). You can check the available emails in the `includes/emails` directory of HivePress and its extensions.
 			 *
 			 * @hook hivepress/v1/emails/{email_name}/meta
 			 * @param {array} $meta Class meta values.
@@ -108,7 +108,7 @@ abstract class Email {
 		foreach ( hp\get_class_parents( static::class ) as $class ) {
 
 			/**
-			 * Filters the email properties. The dynamic part of the hook refers to the email name (e.g. `listing_expire`). You can check the available emails in the `includes/emails` directory of HivePress.
+			 * Filters the email properties. The dynamic part of the hook refers to the email name (e.g. `listing_expire`). The hook is also fired for all the parent email classes, starting from the base one (e.g. use `email` to filter all emails). You can check the available emails in the `includes/emails` directory of HivePress and its extensions.
 			 *
 			 * @hook hivepress/v1/emails/{email_name}
 			 * @param {array} $props Email properties.
@@ -175,7 +175,7 @@ abstract class Email {
 	final public function send() {
 
 		/**
-		 * Fires when a new email is sent. The dynamic part of the hook refers to the email name (e.g. `listing_expire`). You can check the available emails in the `includes/emails` directory of HivePress.
+		 * Fires before an email is sent, even if it's not sent afterwards (e.g. if the email content is empty). The email properties can't be changed at this point. The dynamic part of the hook refers to the email name (e.g. `listing_expire`). You can check the available emails in the `includes/emails` directory of HivePress and its extensions.
 		 *
 		 * @hook hivepress/v1/emails/{email_name}/send
 		 * @param {object} $email Email object.
