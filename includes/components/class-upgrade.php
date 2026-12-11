@@ -315,7 +315,7 @@ final class Upgrade extends Component {
 		// Get installation time.
 		$installed_time = absint( get_option( 'hp_installed_time' ) );
 
-		if ( $installed_time && $installed_time < strtotime( '2026-12-13' ) ) {
+		if ( $installed_time && $installed_time < strtotime( '2026-12-12' ) ) {
 			$settings['general']['sections']['search']['fields']['enable_ajax_search']['default'] = false;
 		}
 
