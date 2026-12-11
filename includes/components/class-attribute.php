@@ -40,8 +40,14 @@ final class Attribute extends Component {
 		$args = hp\merge_arrays(
 			[
 				'models' => [
-					'listing' => [],
-					'vendor'  => [],
+					'listing' => [
+						'searchable' => true,
+					],
+
+					'vendor'  => [
+						'searchable' => true,
+					],
+
 					'user'    => [],
 				],
 			],
@@ -476,12 +482,20 @@ final class Attribute extends Component {
 
 		foreach ( $this->get_models() as $model ) {
 
-			// Set defaults.
-			$this->models[ $model ]['searchable'] = true;
+			// @deprecated since version 1.8.5.
+			if ( 'request' === $model && ! isset( $this->models[ $model ]['searchable'] ) ) {
+				$this->models[ $model ]['searchable'] = true;
+			}
 
-			// @todo check post type config instead.
-			if ( ! in_array( $model, [ 'listing', 'vendor', 'request' ] ) ) {
+			// Set defaults.
+			if ( ! isset( $this->models[ $model ]['searchable'] ) ) {
 				$this->models[ $model ]['searchable'] = false;
+			}
+
+			if ( $this->models[ $model ]['searchable'] ) {
+
+				// Set template meta.
+				add_filter( 'hivepress/v1/templates/' . $model . 's_view_page/meta', [ $this, 'set_template_meta' ], 1 );
 			}
 
 			// Add block settings.
@@ -943,6 +957,18 @@ final class Attribute extends Component {
 
 		// Refresh permalinks.
 		hivepress()->router->flush_rewrite_rules();
+	}
+
+	/**
+	 * Sets template meta.
+	 *
+	 * @param array $meta Template meta.
+	 * @return array
+	 */
+	public function set_template_meta( $meta ) {
+		$meta['renderable'] = true;
+
+		return $meta;
 	}
 
 	/**
@@ -1438,6 +1464,20 @@ final class Attribute extends Component {
 				$form_args['fields']['_category']['_order']       = 30;
 			} elseif ( 'filter' === $form_context ) {
 				$form_args['fields']['_category']['display_type'] = 'hidden';
+			}
+		}
+
+		// Set render settings.
+		if ( ! empty( $this->models[ $model ]['searchable'] ) && get_option( 'hp_enable_ajax_search' ) ) {
+			$form_args['attributes']['data-render'] = wp_json_encode(
+				[
+					'block' => 'page_container',
+					'event' => 'submit',
+				]
+			);
+
+			if ( 'filter' === $form_context ) {
+				$form_args['attributes']['data-autosubmit'] = 'true';
 			}
 		}
 

@@ -94,7 +94,7 @@ final class Router extends Component {
 			}
 
 			/**
-			 * Filters URL routes registered by HivePress. If you customize the route URLs using this hook, don't forget to refresh permalinks afterwards.
+			 * Filters URL routes registered by HivePress and its extensions. The array keys are route names (e.g. `listing_view_page`), and the values are route configurations with the URL `path`, `title`, `action` callback, and other parameters. If you customize the route URLs using this hook, don't forget to refresh permalinks afterwards.
 			 *
 			 * @hook hivepress/v1/routes
 			 * @param {array} $routes Route configurations.

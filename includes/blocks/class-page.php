@@ -18,6 +18,13 @@ defined( 'ABSPATH' ) || exit;
 class Page extends Container {
 
 	/**
+	 * Is renderable by itself (without outer HTML)?
+	 *
+	 * @var bool
+	 */
+	protected $renderable = false;
+
+	/**
 	 * Bootstraps block properties.
 	 */
 	protected function boot() {
@@ -30,6 +37,10 @@ class Page extends Container {
 			]
 		);
 
+		if ( $this->renderable && get_option( 'hp_enable_ajax_search' ) ) {
+			$this->attributes['data-block'] = $this->name;
+		}
+
 		parent::boot();
 	}
 
@@ -41,13 +52,41 @@ class Page extends Container {
 	public function render() {
 		$output = '';
 
-		// Render header.
-		ob_start();
+		// Check render mode.
+		$is_render = $this->renderable && get_option( 'hp_enable_ajax_search' ) && hp\get_array_value( $_GET, '_render' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only switches the page output format, nothing is saved.
 
-		get_header();
-		$output .= ob_get_contents();
+		if ( $is_render ) {
 
-		ob_end_clean();
+			// Remove render parameter.
+			unset( $_GET['_render'], $_REQUEST['_render'] );
+
+			if ( isset( $_SERVER['REQUEST_URI'] ) ) {
+				$_SERVER['REQUEST_URI'] = remove_query_arg( '_render', $_SERVER['REQUEST_URI'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Only removes the render parameter, the URI is used as is by WordPress.
+			}
+
+			// Disable caching.
+			if ( ! headers_sent() ) {
+				nocache_headers();
+
+				header( 'X-Robots-Tag: noindex' );
+			}
+
+			if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+				define( 'DONOTCACHEPAGE', true );
+			}
+
+			// Set page title.
+			$this->attributes['data-title'] = wp_get_document_title();
+		} else {
+
+			// Render header.
+			ob_start();
+
+			get_header();
+			$output .= ob_get_contents();
+
+			ob_end_clean();
+		}
 
 		// Query posts.
 		$query = hivepress()->request->get_context( 'post_query' );
@@ -64,6 +103,10 @@ class Page extends Container {
 
 		// Render content.
 		$content = parent::render();
+
+		if ( $is_render ) {
+			return $content;
+		}
 
 		switch ( get_template() ) {
 			case 'twentyseventeen':

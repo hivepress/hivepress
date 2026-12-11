@@ -32,6 +32,72 @@ var hivepress = {
 (function ($) {
 	'use strict';
 
+	var pageRequest = null;
+
+	/**
+	 * Renders page block.
+	 */
+	function renderPage(url, block, push) {
+		var container = $('[data-block=' + block + ']'),
+			renderURL = new URL(url),
+			pageURL = null;
+
+		if (!container.length) {
+			window.location.href = url;
+
+			return Promise.resolve();
+		}
+
+		renderURL.searchParams.set('_render', 1);
+
+		if (pageRequest) {
+			pageRequest.abort();
+		}
+
+		pageRequest = new AbortController();
+
+		return fetch(renderURL, {
+			mode: 'same-origin',
+			signal: pageRequest.signal,
+		}).then(function (response) {
+			if (!response.ok) {
+				throw new Error();
+			}
+
+			pageURL = new URL(response.url || renderURL);
+
+			pageURL.searchParams.delete('_render');
+
+			return response.text();
+		}).then(function (html) {
+			var newContainer = $($.parseHTML(html, document, true)).filter('[data-block=' + block + ']').first();
+
+			if (!newContainer.length) {
+				throw new Error();
+			}
+
+			if (newContainer.attr('data-title')) {
+				document.title = newContainer.attr('data-title');
+			}
+
+			if (push && String(pageURL) !== window.location.href) {
+				if (!history.state || !history.state.hivepressBlock) {
+					history.replaceState($.extend({}, history.state, { hivepressBlock: block }), '');
+				}
+
+				history.pushState({ hivepressBlock: block }, '', String(pageURL));
+			}
+
+			container.replaceWith(newContainer);
+
+			hivepress.initUI(newContainer);
+		}).catch(function (error) {
+			if (error.name !== 'AbortError') {
+				window.location.href = url;
+			}
+		});
+	}
+
 	hivepress.initUI = function (container = null) {
 		if (container === null) {
 			container = $('body');
@@ -744,6 +810,12 @@ var hivepress = {
 						minLength = field.data('min-length'),
 						maxLength = field.data('max-length');
 
+					field.parent().on('change', function (e) {
+						if (!fields.is(e.target)) {
+							e.stopPropagation();
+						}
+					});
+
 					function disableDates(selectedDates, instance) {
 						if (selectedDates.length !== 1 || !ranges) {
 							return;
@@ -819,6 +891,10 @@ var hivepress = {
 							} else {
 								fields.eq(0).val('');
 								fields.eq(1).val('');
+							}
+
+							if (selectedDates.length !== 1) {
+								fields.eq(0).trigger('change');
 							}
 						},
 						onMonthChange: function (selectedDates, dateStr, instance) {
@@ -1206,8 +1282,22 @@ var hivepress = {
 				renderSettings = form.data('render');
 
 			if (form.data('autosubmit') === true) {
+				var submitTimeout = null;
+
+				form.attr('data-autosubmit', 'active');
+
 				form.on('change', function () {
-					form.submit();
+					clearTimeout(submitTimeout);
+
+					if (!$.fancybox.getInstance()) {
+						submitTimeout = setTimeout(function () {
+							form.submit();
+						}, 400);
+					}
+				});
+
+				form.on('submit', function () {
+					clearTimeout(submitTimeout);
 				});
 			}
 
@@ -1386,6 +1476,27 @@ var hivepress = {
 
 					e.preventDefault();
 				});
+			} else if (renderSettings && renderSettings.event === 'submit' && form.attr('method') === 'GET') {
+				form.on('submit', function (e) {
+					var url = new URL(form.attr('action'), window.location.href);
+
+					if (!$('[data-block=' + renderSettings.block + ']').length || !hivepress.isLocalURL(url)) {
+						return;
+					}
+
+					$.fancybox.close();
+
+					setTimeout(function () {
+						url.search = form.serialize();
+
+						renderPage(url, renderSettings.block, true).finally(function () {
+							submitButton.prop('disabled', false);
+							submitButton.attr('data-state', '');
+						});
+					});
+
+					e.preventDefault();
+				});
 			}
 
 			form.find('input[readonly], textarea[readonly]').on('click', function () {
@@ -1485,6 +1596,15 @@ var hivepress = {
 			container.remove();
 
 			e.preventDefault();
+		});
+
+		// Page history
+		$(window).on('popstate', function (e) {
+			var state = e.originalEvent.state;
+
+			if (state && state.hivepressBlock) {
+				renderPage(window.location.href, state.hivepressBlock, false);
+			}
 		});
 
 		// Initialize UI

@@ -108,7 +108,7 @@ abstract class Email {
 		foreach ( hp\get_class_parents( static::class ) as $class ) {
 
 			/**
-			 * Filters the email properties. The dynamic part of the hook refers to the email name (e.g. `listing_expire`). The hook is also fired for all the parent email classes, starting from the base one (e.g. use `email` to filter all emails). You can check the available emails in the `includes/emails` directory of HivePress and its extensions.
+			 * Filters the email properties (e.g. `recipient`, `subject`, `body`, `tokens`). The tokens are replaced after this hook, so you can use them in the email subject and body. The dynamic part of the hook refers to the email name (e.g. `listing_expire`). The hook is also fired for all the parent email classes, starting from the base one (e.g. use `email` to filter all emails). You can check the available emails in the `includes/emails` directory of HivePress and its extensions.
 			 *
 			 * @hook hivepress/v1/emails/{email_name}
 			 * @param {array} $props Email properties.
