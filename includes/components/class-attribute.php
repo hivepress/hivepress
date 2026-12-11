@@ -40,8 +40,14 @@ final class Attribute extends Component {
 		$args = hp\merge_arrays(
 			[
 				'models' => [
-					'listing' => [],
-					'vendor'  => [],
+					'listing' => [
+						'searchable' => true,
+					],
+
+					'vendor'  => [
+						'searchable' => true,
+					],
+
 					'user'    => [],
 				],
 			],
@@ -476,11 +482,13 @@ final class Attribute extends Component {
 
 		foreach ( $this->get_models() as $model ) {
 
-			// Set defaults.
-			$this->models[ $model ]['searchable'] = true;
+			// @deprecated since version 1.8.5.
+			if ( 'request' === $model && ! isset( $this->models[ $model ]['searchable'] ) ) {
+				$this->models[ $model ]['searchable'] = true;
+			}
 
-			// @todo check post type config instead.
-			if ( ! in_array( $model, [ 'listing', 'vendor', 'request' ] ) ) {
+			// Set defaults.
+			if ( ! isset( $this->models[ $model ]['searchable'] ) ) {
 				$this->models[ $model ]['searchable'] = false;
 			}
 
