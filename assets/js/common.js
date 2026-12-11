@@ -810,6 +810,12 @@ var hivepress = {
 						minLength = field.data('min-length'),
 						maxLength = field.data('max-length');
 
+					field.parent().on('change', function (e) {
+						if (!fields.is(e.target)) {
+							e.stopPropagation();
+						}
+					});
+
 					function disableDates(selectedDates, instance) {
 						if (selectedDates.length !== 1 || !ranges) {
 							return;
@@ -885,6 +891,10 @@ var hivepress = {
 							} else {
 								fields.eq(0).val('');
 								fields.eq(1).val('');
+							}
+
+							if (selectedDates.length !== 1) {
+								fields.eq(0).trigger('change');
 							}
 						},
 						onMonthChange: function (selectedDates, dateStr, instance) {
@@ -1272,8 +1282,22 @@ var hivepress = {
 				renderSettings = form.data('render');
 
 			if (form.data('autosubmit') === true) {
+				var submitTimeout = null;
+
+				form.attr('data-autosubmit', 'active');
+
 				form.on('change', function () {
-					form.submit();
+					clearTimeout(submitTimeout);
+
+					if (!$.fancybox.getInstance()) {
+						submitTimeout = setTimeout(function () {
+							form.submit();
+						}, 400);
+					}
+				});
+
+				form.on('submit', function () {
+					clearTimeout(submitTimeout);
 				});
 			}
 
@@ -1460,13 +1484,15 @@ var hivepress = {
 						return;
 					}
 
-					url.search = form.serialize();
-
 					$.fancybox.close();
 
-					renderPage(url, renderSettings.block, true).finally(function () {
-						submitButton.prop('disabled', false);
-						submitButton.attr('data-state', '');
+					setTimeout(function () {
+						url.search = form.serialize();
+
+						renderPage(url, renderSettings.block, true).finally(function () {
+							submitButton.prop('disabled', false);
+							submitButton.attr('data-state', '');
+						});
 					});
 
 					e.preventDefault();

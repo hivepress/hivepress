@@ -1475,6 +1475,10 @@ final class Attribute extends Component {
 					'event' => 'submit',
 				]
 			);
+
+			if ( 'filter' === $form_context ) {
+				$form_args['attributes']['data-autosubmit'] = 'true';
+			}
 		}
 
 		return $form_args;

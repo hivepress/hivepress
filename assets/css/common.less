@@ -630,6 +630,12 @@
 		}
 	}
 
+	&-modal--mobile &-form[data-autosubmit=active] &-form__button {
+		@media only screen and (min-width:48em) {
+			display: none;
+		}
+	}
+
 	&-modal &-menu {
 		&:not(:last-child) {
 			margin-bottom: 0;

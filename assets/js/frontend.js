@@ -75,6 +75,9 @@
 					minField.val(ui.values[0]);
 					maxField.val(ui.values[1]);
 				},
+				stop: function () {
+					minField.trigger('change');
+				},
 			});
 
 			slider.wrap('<div />');
