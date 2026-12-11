@@ -1979,7 +1979,7 @@ final class Admin extends Component {
 		}
 
 		/**
-		 * Filters the WordPress admin area notices.
+		 * Filters the WordPress admin area notices. You can add a new notice to the filtered array, using a unique notice name as the key, and an array with the notice `text`, `type` (e.g. `info`, `warning`), and `dismissible` flag as the value. Once a dismissible notice is closed, it's no longer displayed.
 		 *
 		 * @hook hivepress/v1/admin_notices
 		 * @param {array} $notices Notice configurations.
