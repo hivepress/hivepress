@@ -137,12 +137,13 @@ var hivepress = {
 		});
 
 		// Modal
-		container.find(hivepress.getSelector('modal')).each(function () {
-			var id = $(this).attr('id'),
-				url = '#' + id;
+		container.find('a[href^="#"], button[data-url^="#"]').each(function () {
+			var link = $(this),
+				url = link.is('a') ? link.attr('href') : link.attr('data-url'),
+				id = url.substring(1);
 
-			if (id) {
-				$('a[href="' + url + '"], button[data-url="' + url + '"]').on('click', function (e) {
+			if (id && $(document.getElementById(id)).is(hivepress.getSelector('modal'))) {
+				link.on('click', function (e) {
 					$.fancybox.close();
 					$.fancybox.open({
 						src: url,
