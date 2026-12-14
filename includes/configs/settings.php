@@ -499,6 +499,20 @@ return [
 				'_order' => 20,
 			],
 
+			'mcp'       => [
+				'title'  => 'MCP',
+				'_order' => 5,
+
+				'fields' => [
+					'enable_mcp' => [
+						'label'   => esc_html__( 'AI Agents', 'hivepress' ),
+						'caption' => esc_html__( 'Allow access via MCP', 'hivepress' ),
+						'type'    => 'checkbox',
+						'_order'  => 10,
+					],
+				],
+			],
+
 			'hivepress' => [
 				'title'  => esc_html__( 'HivePress Store', 'hivepress' ),
 				'_order' => 1000,
