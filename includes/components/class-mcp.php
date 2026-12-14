@@ -29,6 +29,12 @@ final class MCP extends Component {
 			return;
 		}
 
+		// Register ability categories.
+		add_action( 'wp_abilities_api_categories_init', [ $this, 'register_ability_categories' ] );
+
+		// Register abilities.
+		add_action( 'wp_abilities_api_init', [ $this, 'register_abilities' ] );
+
 		if ( is_admin() ) {
 
 			// Add admin notices.
@@ -36,6 +42,169 @@ final class MCP extends Component {
 		}
 
 		parent::__construct( $args );
+	}
+
+	/**
+	 * Gets ability input schema.
+	 *
+	 * @param string $route_name Route name.
+	 * @param array  $args Ability arguments.
+	 * @return array
+	 */
+	protected function get_input_schema( $route_name, $args ) {
+
+		// Set schema defaults.
+		$schema = [
+			'type'       => 'object',
+			'properties' => [],
+			'required'   => [],
+		];
+
+		// Add URL parameters.
+		foreach ( hivepress()->router->get_url_params( $route_name, true ) as $param => $pattern ) {
+			if ( '\d+' === $pattern ) {
+				$schema['properties'][ $param ] = [
+					'type'    => 'integer',
+					'minimum' => 1,
+				];
+			} else {
+				$schema['properties'][ $param ] = [
+					'type'    => 'string',
+					'pattern' => '^' . $pattern . '$',
+				];
+			}
+
+			$schema['required'][] = $param;
+		}
+
+		// Add custom parameters.
+		$custom_schema = hp\get_array_value( $args, 'input_schema' );
+
+		if ( $custom_schema ) {
+			$schema['properties'] = array_merge( (array) hp\get_array_value( $custom_schema, 'properties' ), $schema['properties'] );
+			$schema['required']   = array_values( array_unique( array_merge( $schema['required'], (array) hp\get_array_value( $custom_schema, 'required' ) ) ) );
+		}
+
+		// Remove empty values.
+		$schema = array_filter( $schema );
+
+		// Allow empty input.
+		$schema['default'] = [];
+
+		return $schema;
+	}
+
+	/**
+	 * Executes ability.
+	 *
+	 * @param string $route_name Route name.
+	 * @param mixed  $input Ability input.
+	 * @return mixed
+	 */
+	protected function execute_ability( $route_name, $input ) {
+		$input = (array) $input;
+
+		// Get route.
+		$route = hivepress()->router->get_route( $route_name );
+
+		// Get URL parameters.
+		$url_params = array_intersect_key( $input, hivepress()->router->get_url_params( $route_name, true ) );
+
+		// Create request.
+		$request = \WP_REST_Request::from_url( hivepress()->router->get_url( $route_name, $url_params ) );
+
+		if ( ! $request ) {
+			return new \WP_Error( 'hivepress_mcp_invalid_route', get_status_header_desc( 404 ), [ 'status' => 404 ] );
+		}
+
+		$request->set_route( untrailingslashit( $request->get_route() ) );
+		$request->set_method( hp\get_array_value( $route, 'method', 'GET' ) );
+
+		// Set request parameters.
+		$params = array_diff_key( $input, $url_params );
+
+		if ( 'GET' === $request->get_method() ) {
+			$request->set_query_params( array_merge( $request->get_query_params(), $params ) );
+		} else {
+			$request->set_body_params( $params );
+		}
+
+		// Get response.
+		$response = rest_do_request( $request );
+		$data     = $response->get_data();
+
+		if ( $response->is_error() ) {
+
+			// Get error messages.
+			$messages = array_column( (array) hp\get_array_value( (array) hp\get_array_value( $data, 'error' ), 'errors' ), 'message' );
+
+			if ( ! $messages ) {
+				$messages = [ hp\get_array_value( $data, 'message', get_status_header_desc( $response->get_status() ) ) ];
+			}
+
+			return new \WP_Error( 'hivepress_mcp_request_failed', implode( ' ', $messages ), [ 'status' => $response->get_status() ] );
+		}
+
+		return is_array( $data ) && array_key_exists( 'data', $data ) ? $data['data'] : $data;
+	}
+
+	/**
+	 * Registers ability categories.
+	 */
+	public function register_ability_categories() {
+		wp_register_ability_category(
+			'hivepress',
+			[
+				'label'       => 'HivePress',
+				'description' => __( 'Abilities that retrieve or manage listings and other HivePress content.', 'hivepress' ),
+			]
+		);
+	}
+
+	/**
+	 * Registers abilities.
+	 */
+	public function register_abilities() {
+		foreach ( hivepress()->router->get_routes() as $route_name => $route ) {
+
+			// Check route.
+			if ( empty( $route['mcp'] ) || empty( $route['rest'] ) || ! isset( $route['action'] ) ) {
+				continue;
+			}
+
+			// Get arguments.
+			$args = is_array( $route['mcp'] ) ? $route['mcp'] : [];
+
+			// Get method.
+			$method = hp\get_array_value( $route, 'method', 'GET' );
+
+			// Register ability.
+			wp_register_ability(
+				'hivepress/' . str_replace( '_', '-', preg_replace( '/_(action|resource)$/', '', $route_name ) ),
+				[
+					'label'               => hp\get_array_value( $args, 'label' ),
+					'description'         => hp\get_array_value( $args, 'description' ),
+					'category'            => 'hivepress',
+					'input_schema'        => $this->get_input_schema( $route_name, $args ),
+					'permission_callback' => '__return_true',
+
+					'execute_callback'    => function ( $input = null ) use ( $route_name ) {
+						return $this->execute_ability( $route_name, $input );
+					},
+
+					'meta'                => [
+						'annotations' => [
+							'readonly'    => 'GET' === $method,
+							'destructive' => 'DELETE' === $method,
+						],
+
+						'mcp'         => [
+							'public' => true,
+						],
+					],
+				]
+			);
+		}
 	}
 
 	/**
