@@ -113,6 +113,8 @@ return [
 	'these_tokens_are_available'                => esc_html__( 'The following tokens are available: %s.', 'hivepress' ),
 	/* translators: %s: extension name. */
 	'extension_is_incompatible_with_core'       => esc_html__( '%s extension is incompatible with the current HivePress version, please update HivePress or deactivate it.', 'hivepress' ),
+	/* translators: 1: plugin name, 2: feature name. */
+	'plugin_required_for_feature'               => esc_html__( 'The %1$s plugin must be installed and activated for %2$s to work.', 'hivepress' ),
 	/* translators: %s: terms URL. */
 	'i_agree_to_terms_and_conditions'           => hp\sanitize_html( __( 'I agree to the <a href="%s" target="_blank">terms and conditions</a>', 'hivepress' ) ),
 	/* translators: %s: field label. */
