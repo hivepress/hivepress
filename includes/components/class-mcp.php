@@ -186,7 +186,10 @@ final class MCP extends Component {
 					'description'         => hp\get_array_value( $args, 'description' ),
 					'category'            => 'hivepress',
 					'input_schema'        => $this->get_input_schema( $route_name, $args ),
-					'permission_callback' => '__return_true',
+
+					'permission_callback' => function () {
+						return current_user_can( 'edit_others_posts' );
+					},
 
 					'execute_callback'    => function ( $input = null ) use ( $route_name ) {
 						return $this->execute_ability( $route_name, $input );
