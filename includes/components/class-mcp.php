@@ -48,7 +48,7 @@ final class MCP extends Component {
 		if ( ! hp\is_plugin_active( 'WP\MCP\Core\McpAdapter' ) ) {
 			$notices['mcp_adapter_required'] = [
 				'type' => 'error',
-				'text' => sprintf( hivepress()->translator->get_string( 'plugin_required_for_feature' ), '<a href="https://wordpress.org/plugins/mcp-adapter/" target="_blank">MCP Adapter</a>', 'MCP' ),
+				'text' => sprintf( hivepress()->translator->get_string( 'plugin_required_for_feature' ), '<a href="https://wordpress.org/plugins/mcp-adapter/" target="_blank">MCP Adapter</a>', 'HivePress MCP' ),
 			];
 		}
 
