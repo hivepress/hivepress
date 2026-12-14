@@ -136,7 +136,7 @@ final class MCP extends Component {
 		if ( $response->is_error() ) {
 
 			// Get error messages.
-			$messages = array_column( (array) hp\get_array_value( (array) hp\get_array_value( $data, 'error' ), 'errors' ), 'message' );
+			$messages = array_filter( array_column( (array) hp\get_array_value( hp\get_array_value( $data, 'error' ), 'errors' ), 'message' ), 'is_string' );
 
 			if ( ! $messages ) {
 				$messages = [ hp\get_array_value( $data, 'message', get_status_header_desc( $response->get_status() ) ) ];
@@ -145,7 +145,7 @@ final class MCP extends Component {
 			return new \WP_Error( 'hivepress_mcp_request_failed', implode( ' ', $messages ), [ 'status' => $response->get_status() ] );
 		}
 
-		return is_array( $data ) && array_key_exists( 'data', $data ) ? $data['data'] : $data;
+		return hp\get_array_value( $data, 'data', $data );
 	}
 
 	/**
@@ -155,7 +155,7 @@ final class MCP extends Component {
 		wp_register_ability_category(
 			'hivepress',
 			[
-				'label'       => 'HivePress',
+				'label'       => hivepress()->get_name(),
 				'description' => __( 'Abilities that retrieve or manage listings and other HivePress content.', 'hivepress' ),
 			]
 		);
@@ -176,7 +176,7 @@ final class MCP extends Component {
 			$args = is_array( $route['mcp'] ) ? $route['mcp'] : [];
 
 			// Get method.
-			$method = hp\get_array_value( $route, 'method', 'GET' );
+			$method = strtoupper( hp\get_array_value( $route, 'method', 'GET' ) );
 
 			// Register ability.
 			wp_register_ability(
@@ -217,7 +217,7 @@ final class MCP extends Component {
 		if ( ! hp\is_plugin_active( 'WP\MCP\Core\McpAdapter' ) ) {
 			$notices['mcp_adapter_required'] = [
 				'type' => 'error',
-				'text' => sprintf( hivepress()->translator->get_string( 'plugin_required_for_feature' ), '<a href="https://wordpress.org/plugins/mcp-adapter/" target="_blank">MCP Adapter</a>', 'HivePress MCP' ),
+				'text' => sprintf( hivepress()->translator->get_string( 'plugin_required_for_feature' ), '<a href="https://wordpress.org/plugins/mcp-adapter/" target="_blank">MCP Adapter</a>', hivepress()->get_name() . ' MCP' ),
 			];
 		}
 
