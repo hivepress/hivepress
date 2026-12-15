@@ -1428,11 +1428,11 @@ var hivepress = {
 							}
 
 							if (response == null || (xhr.status < 400 && response.hasOwnProperty('data'))) {
-								if (form.data('message') && xhr.status !== 307) {
+								if (form.data('message') && ![202, 307].includes(xhr.status)) {
 									messageContainer.addClass(messageClass + '--success').html('<div>' + form.data('message') + '</div>').show();
 								}
 
-								if (redirect || xhr.status === 307) {
+								if (redirect || [202, 307].includes(xhr.status)) {
 									if (typeof redirect === 'string') {
 										window.location.replace(redirect);
 									} else {
