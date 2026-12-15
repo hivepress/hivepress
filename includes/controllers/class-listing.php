@@ -155,9 +155,10 @@ final class Listing extends Controller {
 					 * @OA\Delete(
 					 *     path="/listings/{listing_id}",
 					 *     summary="Delete a listing",
+					 *     description="Moves a listing to the trash. Users can delete their own draft or published listings, while administrators and editors can delete any listing.",
 					 *     tags={"Listings"},
 					 *     @OA\Parameter(ref="#/components/parameters/listing_id"),
-					 *     @OA\Response(response="204", description="")
+					 *     @OA\Response(response="204", description="Listing moved to the trash.")
 					 * )
 					 */
 					'listing_delete_action'        => [
@@ -166,6 +167,11 @@ final class Listing extends Controller {
 						'action'   => [ $this, 'delete_listing' ],
 						'throttle' => 10,
 						'rest'     => true,
+
+						'mcp'      => [
+							'label'       => hivepress()->translator->get_string( 'delete_listing' ),
+							'description' => __( 'Moves a listing to the trash.', 'hivepress' ),
+						],
 					],
 
 					'listings_view_page'           => [
@@ -585,7 +591,7 @@ final class Listing extends Controller {
 		// Get listing.
 		$listing = Models\Listing::query()->get_by_id( $request->get_param( 'listing_id' ) );
 
-		if ( empty( $listing ) ) {
+		if ( empty( $listing ) || $listing->get_status() === 'trash' ) {
 			return hp\rest_error( 404 );
 		}
 
