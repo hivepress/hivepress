@@ -449,7 +449,7 @@ return [
 						'label'   => hivepress()->translator->get_string( 'filter_form' ),
 						'caption' => esc_html__( 'Apply search filters automatically', 'hivepress' ),
 						'type'    => 'checkbox',
-						'default' => true,
+						'default' => false,
 						'_order'  => 10,
 					],
 				],
