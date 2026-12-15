@@ -180,11 +180,12 @@ final class MCP extends Component {
 			$method = strtoupper( hp\get_array_value( $route, 'method', 'GET' ) );
 
 			// Register ability.
+			// @todo remove decoding when strings are unescaped at the source.
 			wp_register_ability(
 				'hivepress/' . str_replace( '_', '-', preg_replace( '/_(action|resource)$/', '', $route_name ) ),
 				[
-					'label'               => hp\get_array_value( $args, 'label' ),
-					'description'         => hp\get_array_value( $args, 'description' ),
+					'label'               => wp_specialchars_decode( hp\get_array_value( $args, 'label' ), ENT_QUOTES ),
+					'description'         => wp_specialchars_decode( hp\get_array_value( $args, 'description' ), ENT_QUOTES ),
 					'category'            => 'hivepress',
 					'input_schema'        => $this->get_input_schema( $route_name, $args ),
 
