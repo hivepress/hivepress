@@ -142,7 +142,8 @@ final class MCP extends Component {
 				$messages = [ hp\get_array_value( $data, 'message', get_status_header_desc( $response->get_status() ) ) ];
 			}
 
-			return new \WP_Error( 'hivepress_mcp_request_failed', implode( ' ', $messages ), [ 'status' => $response->get_status() ] );
+			// @todo remove decoding when strings are unescaped at the source.
+			return new \WP_Error( 'hivepress_mcp_request_failed', wp_specialchars_decode( implode( ' ', $messages ), ENT_QUOTES ), [ 'status' => $response->get_status() ] );
 		}
 
 		return hp\get_array_value( $data, 'data', $data );
