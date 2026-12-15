@@ -387,7 +387,7 @@ final class Listing extends Controller {
 		// Get listing.
 		$listing = Models\Listing::query()->get_by_id( $request->get_param( 'listing_id' ) );
 
-		if ( empty( $listing ) ) {
+		if ( empty( $listing ) || $listing->get_status() === 'trash' ) {
 			return hp\rest_error( 404 );
 		}
 
