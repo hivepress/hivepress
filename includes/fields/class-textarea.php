@@ -101,7 +101,14 @@ class Textarea extends Text {
 			// @todo ensure it runs before rendering template.
 			wp_enqueue_style( 'wp-block-embed' );
 
-			return make_clickable( apply_filters( 'the_content', empty( $this->html ) ? esc_html( $this->value ) : $this->value ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress hook, applies the default content formatting.
+			// Encode shortcodes in embeds.
+			add_filter( 'embed_oembed_html', 'HivePress\Helpers\encode_shortcodes' );
+
+			$output = make_clickable( apply_filters( 'the_content', empty( $this->html ) ? esc_html( $this->value ) : $this->value ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress hook, applies the default content formatting.
+
+			remove_filter( 'embed_oembed_html', 'HivePress\Helpers\encode_shortcodes' );
+
+			return $output;
 		}
 	}
 
