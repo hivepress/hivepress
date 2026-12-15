@@ -4,7 +4,7 @@ var hivepress = {
 	 * Gets component selector.
 	 */
 	getSelector: function (name) {
-		return '[data-component="' + name + '"]';
+		return '[data-component~="' + name + '"]';
 	},
 
 	/**
@@ -18,14 +18,22 @@ var hivepress = {
 	 * Checks if URL is safe to open.
 	 */
 	isSafeURL: function (url) {
-		return ['http:', 'https:'].includes(new URL(url, window.location.href).protocol);
+		try {
+			return ['http:', 'https:'].includes(new URL(url, window.location.href).protocol);
+		} catch (error) {
+			return false;
+		}
 	},
 
 	/**
 	 * Checks if URL is local.
 	 */
 	isLocalURL: function (url) {
-		return [window.location.origin, new URL(hivepressCoreData.apiURL).origin].includes(new URL(url, window.location.href).origin);
+		try {
+			return [window.location.origin, new URL(hivepressCoreData.apiURL).origin].includes(new URL(url, window.location.href).origin);
+		} catch (error) {
+			return false;
+		}
 	},
 };
 
@@ -181,7 +189,11 @@ var hivepress = {
 			var field = $(this),
 				inputs = field.is(':input[name!=""]') ? field : field.find(':input[name!=""]'),
 				name = 'hp_field_' + inputs.first().attr('name').replace('[]', ''),
+				stored = null;
+
+			try {
 				stored = localStorage.getItem(name);
+			} catch (error) { }
 
 			if (!stored) {
 				return;
@@ -216,14 +228,16 @@ var hivepress = {
 					return $(this).val();
 				}).get();
 
-				if (values.every(function (value) { return value === ''; })) {
-					localStorage.removeItem(name);
-				} else {
-					localStorage.setItem(name, JSON.stringify({
-						value: values,
-						expires: Date.now() + 24 * 60 * 60 * 1000,
-					}));
-				}
+				try {
+					if (values.every(function (value) { return value === ''; })) {
+						localStorage.removeItem(name);
+					} else {
+						localStorage.setItem(name, JSON.stringify({
+							value: values,
+							expires: Date.now() + 24 * 60 * 60 * 1000,
+						}));
+					}
+				} catch (error) { }
 			}
 
 			storeValues();
