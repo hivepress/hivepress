@@ -130,7 +130,7 @@ final class Listing extends Controller {
 
 						'mcp'      => [
 							'label'        => hivepress()->translator->get_string( 'edit_listing' ),
-							'description'  => __( 'Updates the provided listing fields, while other fields keep their values.', 'hivepress' ),
+							'description'  => hivepress()->translator->get_string( 'updates_provided_fields' ),
 
 							'input_schema' => [
 								'properties' => [
@@ -208,7 +208,7 @@ final class Listing extends Controller {
 
 						'mcp'      => [
 							'label'       => hivepress()->translator->get_string( 'delete_listing' ),
-							'description' => __( 'Moves a listing to the trash.', 'hivepress' ),
+							'description' => hivepress()->translator->get_string( 'moves_entry_to_trash' ),
 						],
 					],
 
