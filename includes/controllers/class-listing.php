@@ -93,11 +93,12 @@ final class Listing extends Controller {
 					 * @OA\Post(
 					 *     path="/listings/{listing_id}",
 					 *     summary="Update a listing",
-					 *     description="In addition to the default listing fields, you can also update custom fields added via the listing attributes or HivePress extensions.",
+					 *     description="Updates all the listing fields, so fields that are not provided are cleared. In addition to the default listing fields, you can also update custom fields added via the listing attributes or HivePress extensions. Users can update their own draft or published listings, while administrators and editors can update any listing. Changes to fields that require review set the listing status to pending, unless made by administrators or editors.",
 					 *     tags={"Listings"},
 					 *     @OA\Parameter(ref="#/components/parameters/listing_id"),
 					 *     @OA\RequestBody(@OA\JsonContent(ref="#/components/schemas/Listing")),
-					 *     @OA\Response(response="200", description="")
+					 *     @OA\Response(response="200", description="Listing updated."),
+					 *     @OA\Response(response="202", description="Listing updated and set to pending.")
 					 * )
 					 */
 					'listing_update_action'        => [
@@ -106,6 +107,43 @@ final class Listing extends Controller {
 						'action'   => [ $this, 'update_listing' ],
 						'throttle' => 20,
 						'rest'     => true,
+					],
+
+					/**
+					 * @OA\Patch(
+					 *     path="/listings/{listing_id}",
+					 *     summary="Partially update a listing",
+					 *     description="Updates only the provided listing fields, while other fields keep their values. In addition to the default listing fields, you can also update custom fields added via the listing attributes or HivePress extensions. Users can update their own draft or published listings, while administrators and editors can update any listing. Changes to fields that require review set the listing status to pending, unless made by administrators or editors.",
+					 *     tags={"Listings"},
+					 *     @OA\Parameter(ref="#/components/parameters/listing_id"),
+					 *     @OA\RequestBody(@OA\JsonContent(ref="#/components/schemas/Listing")),
+					 *     @OA\Response(response="200", description="Listing updated."),
+					 *     @OA\Response(response="202", description="Listing updated and set to pending.")
+					 * )
+					 */
+					'listing_patch_action'         => [
+						'base'     => 'listing_resource',
+						'method'   => 'PATCH',
+						'action'   => [ $this, 'update_listing' ],
+						'throttle' => 20,
+						'rest'     => true,
+
+						'mcp'      => [
+							'label'        => hivepress()->translator->get_string( 'edit_listing' ),
+							'description'  => __( 'Updates the provided listing fields, while other fields keep their values.', 'hivepress' ),
+
+							'input_schema' => [
+								'properties' => [
+									'title'       => [
+										'type' => 'string',
+									],
+
+									'description' => [
+										'type' => 'string',
+									],
+								],
+							],
+						],
 					],
 
 					/**
@@ -405,7 +443,7 @@ final class Listing extends Controller {
 			$form = new Forms\Listing_Update( [ 'model' => $listing ] );
 		}
 
-		$form->set_values( $request->get_params() );
+		$form->set_values( $request->get_params(), $request->get_method() === 'PATCH' );
 
 		if ( ! $form->validate() ) {
 			return hp\rest_error( 400, $form->get_errors() );
@@ -414,7 +452,7 @@ final class Listing extends Controller {
 		// Get attributes.
 		$attributes = [];
 
-		if ( $listing->get_status() !== 'auto-draft' ) {
+		if ( $listing->get_status() !== 'auto-draft' && ! current_user_can( 'edit_others_posts' ) ) {
 			foreach ( $form->get_fields() as $field ) {
 				if ( hp\get_array_value( $field->get_args(), '_moderated' ) ) {
 					$value = call_user_func( [ $listing, 'get_' . $field->get_name() ] );
@@ -464,7 +502,7 @@ final class Listing extends Controller {
 		$code = 200;
 
 		if ( $attributes ) {
-			$code = 307;
+			$code = 202;
 		}
 
 		return hp\rest_response(
