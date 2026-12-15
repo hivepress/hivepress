@@ -129,20 +129,9 @@ final class Listing extends Controller {
 						'rest'     => true,
 
 						'mcp'      => [
-							'label'        => hivepress()->translator->get_string( 'edit_listing' ),
-							'description'  => hivepress()->translator->get_string( 'updates_provided_fields' ),
-
-							'input_schema' => [
-								'properties' => [
-									'title'       => [
-										'type' => 'string',
-									],
-
-									'description' => [
-										'type' => 'string',
-									],
-								],
-							],
+							'label'       => hivepress()->translator->get_string( 'edit_listing' ),
+							'description' => hivepress()->translator->get_string( 'updates_provided_fields' ),
+							'input_form'  => 'listing_update',
 						],
 					],
 
