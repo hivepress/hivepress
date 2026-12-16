@@ -239,7 +239,9 @@ return [
 	// Attachments.
 	'attachment'                                => esc_html__( 'Attachment', 'hivepress' ),
 	'attachments'                               => esc_html__( 'Attachments', 'hivepress' ),
+	'view_attachment'                           => esc_html__( 'View Attachment', 'hivepress' ),
 	'upload_attachment'                         => esc_html__( 'Upload Attachment', 'hivepress' ),
+	'update_attachment'                         => esc_html__( 'Update Attachment', 'hivepress' ),
 	'delete_attachment'                         => esc_html__( 'Delete Attachment', 'hivepress' ),
 	'allow_file_attachments'                    => esc_html__( 'Allow file attachments', 'hivepress' ),
 	'allow_attaching_images'                    => esc_html__( 'Allow attaching images', 'hivepress' ),
