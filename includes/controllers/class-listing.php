@@ -35,12 +35,13 @@ final class Listing extends Controller {
 					 * @OA\Get(
 					 *     path="/listings",
 					 *     summary="Get listings",
-					 *     description="Gets published listings matching the search parameters, the same as on the listings search page. In addition to the default parameters, you can also use the search parameters added via the listing attributes or HivePress extensions. Pages beyond the last one return no results. Available only to users with the administrator or editor role.",
+					 *     description="Gets published, pending or draft listings matching the search parameters, the same as on the listings search page. In addition to the default parameters, you can also use the search parameters added via the listing attributes or HivePress extensions. Pages beyond the last one return no results. Available only to users with the administrator or editor role.",
 					 *     tags={"Listings"},
 					 *     @OA\Parameter(name="s", description="Search keywords.", in="query", @OA\Schema(type="string")),
 					 *     @OA\Parameter(name="_category", description="Category ID.", in="query", @OA\Schema(type="integer")),
 					 *     @OA\Parameter(name="_sort", description="Sort order, `title` or a sortable attribute name with the `__asc` or `__desc` suffix.", in="query", @OA\Schema(type="string")),
 					 *     @OA\Parameter(name="_page", description="Page number.", in="query", @OA\Schema(type="integer", minimum=1, default=1)),
+					 *     @OA\Parameter(name="_status", description="Listing status, `draft`, `pending` or `publish`.", in="query", @OA\Schema(type="string", enum={"draft", "pending", "publish"}, default="publish")),
 					 *     @OA\Response(
 					 *       response="200",
 					 *       description="Listings matching the search parameters.",
@@ -80,9 +81,14 @@ final class Listing extends Controller {
 
 							'input_schema' => [
 								'properties' => [
-									'_page' => [
+									'_page'   => [
 										'type'    => 'integer',
 										'minimum' => 1,
+									],
+
+									'_status' => [
+										'type' => 'string',
+										'enum' => [ 'draft', 'pending', 'publish' ],
 									],
 								],
 							],
@@ -439,6 +445,13 @@ final class Listing extends Controller {
 			return hp\rest_error( 403 );
 		}
 
+		// Get status.
+		$status = $request->get_param( '_status' ) ? $request->get_param( '_status' ) : 'publish';
+
+		if ( ! in_array( $status, [ 'draft', 'pending', 'publish' ], true ) ) {
+			return hp\rest_error( 400 );
+		}
+
 		// Get search query.
 		$search_query = $request->get_param( 's' );
 
@@ -449,7 +462,7 @@ final class Listing extends Controller {
 		// Get listings.
 		$listings = Models\Listing::query()->filter(
 			[
-				'status' => 'publish',
+				'status' => $status,
 			]
 		)->search( is_string( $search_query ) ? wp_slash( $search_query ) : '' )
 		->limit( $per_page )
