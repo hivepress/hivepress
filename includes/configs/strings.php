@@ -69,6 +69,7 @@ return [
 	'load_more'                                 => esc_html__( 'Load More', 'hivepress' ),
 	'delete'                                    => esc_html__( 'Delete', 'hivepress' ),
 	'moves_entry_to_trash'                      => esc_html__( 'Moves the entry to the trash.', 'hivepress' ),
+	'returns_entry_details'                     => esc_html__( 'Returns the entry details.', 'hivepress' ),
 	'updates_provided_fields'                   => esc_html__( 'Updates the provided fields, while other fields keep their values.', 'hivepress' ),
 	'performance'                               => esc_html__( 'Performance', 'hivepress' ),
 	'storage'                                   => esc_html__( 'Storage', 'hivepress' ),
