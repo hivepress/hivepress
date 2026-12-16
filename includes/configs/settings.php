@@ -431,8 +431,8 @@ return [
 				'fields' => [
 					'enable_cache' => [
 						'label'       => esc_html__( 'Cache', 'hivepress' ),
-						'caption'     => esc_html__( 'Enable caching', 'hivepress' ),
-						'description' => esc_html__( 'Check this option to cache query results and other HivePress data for better performance.', 'hivepress' ),
+						'caption'     => esc_html__( 'Enable query caching', 'hivepress' ),
+						'description' => esc_html__( 'Check this option to cache query results for better performance.', 'hivepress' ),
 						'type'        => 'checkbox',
 						'default'     => true,
 						'_order'      => 10,
