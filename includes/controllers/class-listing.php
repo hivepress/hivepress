@@ -75,6 +75,51 @@ final class Listing extends Controller {
 					],
 
 					/**
+					 * @OA\Post(
+					 *     path="/listings",
+					 *     summary="Create a listing",
+					 *     description="Creates a listing with the provided fields. In addition to the default listing fields, you can also set the category and custom fields added via the listing attributes or HivePress extensions. Listings created by users with the administrator or editor role are published right away. For other users, the fields are saved to a single draft listing that has to be submitted on the website.",
+					 *     tags={"Listings"},
+					 *     @OA\RequestBody(@OA\JsonContent(ref="#/components/schemas/Listing")),
+					 *     @OA\Response(
+					 *       response="201",
+					 *       description="Listing created.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="Listing ID.")
+					 *         )
+					 *       )
+					 *     ),
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="Draft listing saved.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="Listing ID.")
+					 *         )
+					 *       )
+					 *     )
+					 * )
+					 */
+					'listing_create_action'        => [
+						'base'     => 'listings_resource',
+						'method'   => 'POST',
+						'action'   => [ $this, 'create_listing' ],
+						'throttle' => 10,
+						'rest'     => true,
+
+						'mcp'      => [
+							'label'       => hivepress()->translator->get_string( 'add_listing' ),
+							'description' => hivepress()->translator->get_string( 'creates_new_entry' ),
+							'input_form'  => 'listing_submit',
+						],
+					],
+
+					/**
 					* @OA\Parameter(
 					*     name="listing_id",
 					*     description="Listing ID.",
@@ -421,6 +466,89 @@ final class Listing extends Controller {
 				'per_page'    => $per_page,
 				'total'       => $total,
 				'total_pages' => (int) ceil( $total / $per_page ),
+			]
+		);
+	}
+
+	/**
+	 * Creates listing.
+	 *
+	 * @param WP_REST_Request $request API request.
+	 * @return WP_Rest_Response
+	 */
+	public function create_listing( $request ) {
+
+		// Check authentication.
+		if ( ! is_user_logged_in() ) {
+			return hp\rest_error( 401 );
+		}
+
+		// Check permissions.
+		if ( ! current_user_can( 'edit_others_posts' ) && ! get_option( 'hp_listing_enable_submission' ) ) {
+			return hp\rest_error( 403 );
+		}
+
+		// Get listing.
+		$listing = hivepress()->model->get_draft( 'listing' );
+
+		if ( empty( $listing ) ) {
+			return hp\rest_error( 400 );
+		}
+
+		// Get category ID.
+		$category_id = hp\get_first_array_value( (array) $request->get_param( 'categories' ) );
+
+		// Update categories.
+		if ( ! $listing->set_categories( $category_id )->save_categories() ) {
+			return hp\rest_error( 400, $listing->_get_errors() );
+		}
+
+		// Refresh listing.
+		$listing = Models\Listing::query()->get_by_id( $listing->get_id() );
+
+		// Validate form.
+		$form = ( new Forms\Listing_Submit( [ 'model' => $listing ] ) )->set_values( $request->get_params() );
+
+		if ( ! $form->validate() ) {
+			return hp\rest_error( 400, $form->get_errors() );
+		}
+
+		// Set values.
+		$listing->fill( $form->get_values() );
+
+		if ( current_user_can( 'edit_others_posts' ) ) {
+
+			// Set status.
+			$listing->fill(
+				[
+					'status'  => 'publish',
+					'drafted' => null,
+				]
+			);
+		}
+
+		if ( ! $listing->save() ) {
+			return hp\rest_error( 400, $listing->_get_errors() );
+		}
+
+		// Refresh listing.
+		// @todo remove when the listing is updated after each change.
+		$listing = Models\Listing::query()->get_by_id( $listing->get_id() );
+
+		hivepress()->listing->update_listing( $listing->get_id(), $listing );
+		hivepress()->attribute->update_model_snippet( $listing->get_id(), $listing );
+
+		// Get code.
+		$code = 201;
+
+		if ( $listing->get_status() === 'auto-draft' ) {
+			$code = 200;
+		}
+
+		return hp\rest_response(
+			$code,
+			[
+				'id' => $listing->get_id(),
 			]
 		);
 	}
