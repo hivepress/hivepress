@@ -240,7 +240,7 @@ class Select extends Field {
 		if ( ! is_null( $this->value ) && $this->source ) {
 
 			/**
-			 * Filters the selectable field options. At the time of this hook the field value is already available.
+			 * Filters the options of a select field that loads its options remotely (e.g. via an AJAX search). It's fired only if the field value is set, so you can use it to load only the options that match the selected value.
 			 *
 			 * @hook hivepress/v1/fields/field/options
 			 * @param {array} $options Selectable options.
