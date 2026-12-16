@@ -527,7 +527,7 @@ final class Cache extends Component {
 						WHERE meta_key LIKE %s AND CAST(meta_value AS SIGNED) <= %d 
 						ORDER BY RAND() 
 						LIMIT 1000;",
-						'\_transient\_timeout\_%',
+						'\_transient\_timeout\_hp\_%',
 						time()
 					),
 					ARRAY_A
