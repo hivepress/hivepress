@@ -114,6 +114,16 @@ class Page extends Container {
 
 				break;
 
+			case 'twentytwenty':
+				$content = '<div class="post-inner"><div class="section-inner">' . $content . '</div></div>';
+
+				break;
+
+			case 'twentytwentyone':
+				$content = '<div class="wide-max-width">' . $content . '</div>';
+
+				break;
+
 			case 'twentynineteen':
 			case 'popularfx':
 			case 'go':
@@ -122,6 +132,10 @@ class Page extends Container {
 				break;
 
 			case 'astra':
+				$content = '<div id="primary" class="content-area primary"><div class="ast-article-single">' . $content . '</div></div>';
+
+				break;
+
 			case 'inspiro':
 				$content = '<div id="primary" class="content-area primary">' . $content . '</div>';
 
