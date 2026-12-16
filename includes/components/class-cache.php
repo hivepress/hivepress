@@ -44,6 +44,8 @@ final class Cache extends Component {
 		add_action( 'hivepress/v1/models/post/update', [ $this, 'clear_post_cache' ], 1000, 2 );
 		add_action( 'hivepress/v1/models/post/delete', [ $this, 'clear_post_cache' ], 1000, 2 );
 
+		add_action( 'deleted_post', [ $this, 'clear_deleted_post_cache' ] );
+
 		// Clear post term cache.
 		add_action( 'hivepress/v1/models/post/update_terms', [ $this, 'clear_post_term_cache' ], 1000, 3 );
 
@@ -591,6 +593,26 @@ final class Cache extends Component {
 		if ( $post->post_parent ) {
 			$this->delete_post_cache( $post->post_parent, null, $group );
 		}
+	}
+
+	/**
+	 * Clears deleted post cache.
+	 *
+	 * @param int $post_id Post ID.
+	 */
+	public function clear_deleted_post_cache( $post_id ) {
+		global $wpdb;
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk deletion of HivePress meta transients left for the deleted post, there is no API for this.
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->postmeta} WHERE post_id = %d AND ( meta_key LIKE %s OR meta_key LIKE %s );",
+				$post_id,
+				'\_transient\_hp\_%',
+				'\_transient\_timeout\_hp\_%'
+			)
+		);
+		// phpcs:enable
 	}
 
 	/**
