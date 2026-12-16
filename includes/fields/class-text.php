@@ -175,6 +175,25 @@ class Text extends Field {
 	}
 
 	/**
+	 * Gets JSON schema.
+	 *
+	 * @return array|null
+	 */
+	public function get_schema() {
+		if ( $this->readonly ) {
+			return null;
+		}
+
+		return array_filter(
+			[
+				'type'      => 'string',
+				'minLength' => absint( $this->min_length ),
+				'maxLength' => absint( $this->max_length ),
+			]
+		);
+	}
+
+	/**
 	 * Normalizes field value.
 	 */
 	protected function normalize() {

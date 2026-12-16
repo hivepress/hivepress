@@ -164,6 +164,24 @@ class Number extends Field {
 	}
 
 	/**
+	 * Gets JSON schema.
+	 *
+	 * @return array|null
+	 */
+	public function get_schema() {
+		return array_filter(
+			[
+				'type'    => $this->decimals ? 'number' : 'integer',
+				'minimum' => is_numeric( $this->min_value ) ? floatval( $this->min_value ) : null,
+				'maximum' => is_numeric( $this->max_value ) ? floatval( $this->max_value ) : null,
+			],
+			function( $value ) {
+				return ! is_null( $value );
+			}
+		);
+	}
+
+	/**
 	 * Normalizes field value.
 	 */
 	protected function normalize() {

@@ -465,6 +465,15 @@ abstract class Field {
 	}
 
 	/**
+	 * Gets JSON schema.
+	 *
+	 * @return array|null
+	 */
+	public function get_schema() {
+		return null;
+	}
+
+	/**
 	 * Checks if field is disabled.
 	 *
 	 * @return bool
