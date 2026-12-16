@@ -46,9 +46,6 @@ final class Cache extends Component {
 
 		add_action( 'deleted_post', [ $this, 'clear_deleted_post_cache' ] );
 
-		// Clear post term cache.
-		add_action( 'hivepress/v1/models/post/update_terms', [ $this, 'clear_post_term_cache' ], 1000, 3 );
-
 		// Clear term cache.
 		add_action( 'hivepress/v1/models/term/create', [ $this, 'clear_term_cache' ], 1000, 2 );
 		add_action( 'hivepress/v1/models/term/update', [ $this, 'clear_term_cache' ], 1000, 2 );
@@ -613,24 +610,6 @@ final class Cache extends Component {
 			)
 		);
 		// phpcs:enable
-	}
-
-	/**
-	 * Clears post term cache.
-	 *
-	 * @param int    $post_id Post ID.
-	 * @param string $post_type Post type.
-	 * @param string $taxonomy Taxonomy name.
-	 */
-	public function clear_post_term_cache( $post_id, $post_type, $taxonomy ) {
-
-		// Check status.
-		if ( ! $this->is_enabled() ) {
-			return;
-		}
-
-		// Delete meta cache.
-		$this->delete_post_cache( $post_id, null, hivepress()->model->get_cache_group( 'term', $taxonomy ) );
 	}
 
 	/**
