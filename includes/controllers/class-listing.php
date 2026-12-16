@@ -35,7 +35,7 @@ final class Listing extends Controller {
 					 * @OA\Get(
 					 *     path="/listings",
 					 *     summary="Get listings",
-					 *     description="Gets published listings matching the search parameters, the same as on the listings search page. In addition to the default parameters, you can also use the search parameters added via the listing attributes or HivePress extensions. Pages beyond the last one return no results. Requires a user who can edit other users' posts (e.g. administrator or editor).",
+					 *     description="Gets published listings matching the search parameters, the same as on the listings search page. In addition to the default parameters, you can also use the search parameters added via the listing attributes or HivePress extensions. Pages beyond the last one return no results. Available only to users with the administrator or editor role.",
 					 *     tags={"Listings"},
 					 *     @OA\Parameter(name="s", description="Search keywords.", in="query", @OA\Schema(type="string")),
 					 *     @OA\Parameter(name="_category", description="Category ID.", in="query", @OA\Schema(type="integer")),
@@ -72,6 +72,21 @@ final class Listing extends Controller {
 						'method' => 'GET',
 						'action' => [ $this, 'get_listings' ],
 						'rest'   => true,
+
+						'mcp'    => [
+							'label'        => hivepress()->translator->get_string( 'search_listings' ),
+							'description'  => hivepress()->translator->get_string( 'searches_published_entries' ),
+							'input_form'   => [ 'listing_search', 'listing_filter', 'listing_sort' ],
+
+							'input_schema' => [
+								'properties' => [
+									'_page' => [
+										'type'    => 'integer',
+										'minimum' => 1,
+									],
+								],
+							],
+						],
 					],
 
 					/**
