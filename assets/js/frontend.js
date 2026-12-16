@@ -359,6 +359,8 @@
 
 				buttons.prop('disabled', false);
 				buttons.attr('data-state', '');
+
+				$('[data-block][data-state=loading]').attr('data-state', '');
 			}
 		});
 	});
