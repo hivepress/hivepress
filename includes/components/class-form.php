@@ -103,6 +103,12 @@ final class Form extends Component {
 	 * @return array
 	 */
 	public function set_field_options( $options, $field ) {
+
+		// Check options.
+		if ( is_array( $field->get_arg( 'options' ) ) ) {
+			return $options;
+		}
+
 		return $this->get_field_options(
 			$field->get_arg( 'options' ),
 			(array) $field->get_arg( 'option_args' ),
