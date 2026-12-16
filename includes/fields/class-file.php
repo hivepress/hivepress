@@ -74,9 +74,7 @@ class File extends Field {
 	public function validate() {
 		if ( parent::validate() && ! is_null( $this->value ) ) {
 			if ( $this->required && ( ! $this->value['tmp_name'] || ! $this->value['name'] ) ) {
-
-				/* translators: %s: field label. */
-				$this->add_errors( sprintf( esc_html__( '"%s" field is required.', 'hivepress' ), $this->get_label( true ) ) );
+				$this->add_errors( sprintf( hivepress()->translator->get_string( 'field_is_required' ), $this->get_label( true ) ) );
 			} elseif ( $this->formats && ! hivepress()->attachment->is_valid_file( $this->value['tmp_name'], $this->value['name'], $this->formats ) ) {
 
 				/* translators: %s: file extensions. */
