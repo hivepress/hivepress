@@ -69,6 +69,7 @@ return [
 	'load_more'                                 => esc_html__( 'Load More', 'hivepress' ),
 	'delete'                                    => esc_html__( 'Delete', 'hivepress' ),
 	'creates_new_entry'                         => esc_html__( 'Creates a new entry.', 'hivepress' ),
+	'deletes_entry_permanently'                 => esc_html__( 'Deletes the entry permanently.', 'hivepress' ),
 	'moves_entry_to_trash'                      => esc_html__( 'Moves the entry to the trash.', 'hivepress' ),
 	'returns_entry_details'                     => esc_html__( 'Returns the entry details.', 'hivepress' ),
 	'searches_published_entries'                => esc_html__( 'Searches published entries by keywords, category and other parameters.', 'hivepress' ),
@@ -122,6 +123,8 @@ return [
 	'plugin_required_for_feature'               => esc_html__( 'The %1$s plugin must be installed and activated for %2$s to work.', 'hivepress' ),
 	/* translators: %s: terms URL. */
 	'i_agree_to_terms_and_conditions'           => hp\sanitize_html( __( 'I agree to the <a href="%s" target="_blank">terms and conditions</a>', 'hivepress' ) ),
+	/* translators: %s: field label. */
+	'field_is_required'                         => esc_html__( '"%s" field is required.', 'hivepress' ),
 	/* translators: %s: field label. */
 	'field_contains_invalid_value'              => esc_html__( '"%s" field contains an invalid value.', 'hivepress' ),
 	/* translators: %s: field label. */
@@ -236,6 +239,7 @@ return [
 	// Attachments.
 	'attachment'                                => esc_html__( 'Attachment', 'hivepress' ),
 	'attachments'                               => esc_html__( 'Attachments', 'hivepress' ),
+	'delete_attachment'                         => esc_html__( 'Delete Attachment', 'hivepress' ),
 	'allow_file_attachments'                    => esc_html__( 'Allow file attachments', 'hivepress' ),
 	'allow_attaching_images'                    => esc_html__( 'Allow attaching images', 'hivepress' ),
 	'allowed_file_types'                        => esc_html__( 'Allowed File Types', 'hivepress' ),
