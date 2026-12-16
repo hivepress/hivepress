@@ -862,7 +862,7 @@ final class Attribute extends Component {
 
 					if ( $source_url && esc_url_raw( true ) === esc_url_raw( $source_url ) ) {
 						foreach ( $field_contexts as $field_context ) {
-							$source_url = hp\get_array_value( $attributes[ $attribute_name ][ $field_context . '_field' ], 'source' );
+							$source_url = hp\get_array_value( hp\get_array_value( $attributes[ $attribute_name ], $field_context . '_field' ), 'source' );
 
 							// Get field settings.
 							$field_settings = hp\call_class_method( '\HivePress\Fields\\' . hp\get_array_value( hp\get_array_value( $attributes[ $attribute_name ], $field_context . '_field' ), 'type' ), 'get_meta', [ 'settings' ] );
