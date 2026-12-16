@@ -306,7 +306,7 @@ final class Attribute extends Component {
 		}
 
 		// Get category IDs.
-		$category_ids = wp_get_post_terms( $id, hp\prefix( $this->get_category_model( $model ) ), [ 'fields' => 'ids' ] );
+		$category_ids = hivepress()->post->get_term_ids( $id, hp\prefix( $this->get_category_model( $model ) ) );
 
 		return $category_ids;
 	}
@@ -1203,19 +1203,7 @@ final class Attribute extends Component {
 		$category_ids = null;
 
 		if ( 'user' !== $model ) {
-			$category_ids = null;
-
-			if ( $object->get_id() ) {
-				$category_ids = hivepress()->cache->get_post_cache( $object->get_id(), [ 'fields' => 'ids' ], 'models/' . $category_model );
-			}
-
-			if ( is_null( $category_ids ) ) {
-				$category_ids = $this->get_category_ids( $model, $object );
-
-				if ( $object->get_id() && is_array( $category_ids ) && count( $category_ids ) <= 100 ) {
-					hivepress()->cache->set_post_cache( $object->get_id(), [ 'fields' => 'ids' ], 'models/' . $category_model, $category_ids );
-				}
-			}
+			$category_ids = $this->get_category_ids( $model, $object );
 
 			// Make category required.
 			if ( isset( $fields['categories'] ) && $this->requires_category_model( $model ) ) {

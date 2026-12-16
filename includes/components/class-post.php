@@ -51,10 +51,10 @@ final class Post extends Component {
 		// Get cached terms.
 		$terms = get_object_term_cache( $post_id, $taxonomy );
 
-		if ( false === $terms ) {
+		if ( false === $terms && taxonomy_exists( $taxonomy ) ) {
 
 			// Update term cache.
-			update_object_term_cache( $post_id, get_post_type( $post_id ) );
+			update_object_term_cache( $post_id, get_taxonomy( $taxonomy )->object_type );
 
 			$terms = get_object_term_cache( $post_id, $taxonomy );
 		}
