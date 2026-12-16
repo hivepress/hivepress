@@ -40,11 +40,43 @@ final class Attachment extends Controller {
 					*     required=true,
 					*     @OA\Schema(type="integer"),
 					* ),
+					* @OA\Get(
+					*     path="/attachments/{attachment_id}",
+					*     summary="Get an attachment",
+					*     description="Gets an attachment with its file URL and the entry field it belongs to. Available only to users with the administrator or editor role.",
+					*     tags={"Attachments"},
+					*     @OA\Parameter(ref="#/components/parameters/attachment_id"),
+					*     @OA\Response(
+					*       response="200",
+					*       description="Attachment details.",
+					*       @OA\JsonContent(
+					*         @OA\Property(
+					*           property="data",
+					*           type="object",
+					*           @OA\Property(property="id", type="integer", description="Attachment ID."),
+					*           @OA\Property(property="mime_type", type="string", description="File type."),
+					*           @OA\Property(property="sort_order", type="integer", description="Position among the field files."),
+					*           @OA\Property(property="parent_model", type="string", description="Entry type."),
+					*           @OA\Property(property="parent_field", type="string", description="Entry field name."),
+					*           @OA\Property(property="parent", type="integer", description="Entry ID."),
+					*           @OA\Property(property="user", type="integer", description="ID of the user who uploaded the file."),
+					*           @OA\Property(property="url", type="string", description="File URL.")
+					*         )
+					*       )
+					*     )
+					* )
 					*/
 					'attachment_resource'      => [
-						'base' => 'attachments_resource',
-						'path' => '/(?P<attachment_id>\d+)',
-						'rest' => true,
+						'base'   => 'attachments_resource',
+						'path'   => '/(?P<attachment_id>\d+)',
+						'method' => 'GET',
+						'action' => [ $this, 'get_attachment' ],
+						'rest'   => true,
+
+						'mcp'    => [
+							'label'       => hivepress()->translator->get_string( 'view_attachment' ),
+							'description' => hivepress()->translator->get_string( 'returns_entry_details' ),
+						],
 					],
 
 					/**
@@ -158,6 +190,63 @@ final class Attachment extends Controller {
 		);
 
 		parent::__construct( $args );
+	}
+
+	/**
+	 * Gets attachment.
+	 *
+	 * @param WP_REST_Request $request API request.
+	 * @return WP_Rest_Response
+	 */
+	public function get_attachment( $request ) {
+
+		// Check authentication.
+		if ( ! is_user_logged_in() ) {
+			return hp\rest_error( 401 );
+		}
+
+		// Check permissions.
+		if ( ! current_user_can( 'edit_others_posts' ) ) {
+			return hp\rest_error( 403 );
+		}
+
+		// Get attachment.
+		$attachment = Models\Attachment::query()->get_by_id( $request->get_param( 'attachment_id' ) );
+
+		if ( empty( $attachment ) ) {
+			return hp\rest_error( 404 );
+		}
+
+		// Get parent object.
+		$parent = $attachment->get_parent();
+
+		if ( empty( $parent ) ) {
+			return hp\rest_error( 404 );
+		}
+
+		// Get parent field.
+		$parent_field = hp\get_array_value( $parent->_get_fields(), $attachment->get_parent_field() );
+
+		if ( empty( $parent_field ) || $parent_field::get_meta( 'name' ) !== 'attachment_upload' ) {
+			return hp\rest_error( 404 );
+		}
+
+		// Set response.
+		$response = $attachment->serialize();
+
+		// Set parent ID.
+		$response['parent'] = $attachment->get_parent__id();
+
+		unset( $response['parent__id'] );
+
+		return hp\rest_response(
+			200,
+			array_merge(
+				[ 'id' => $attachment->get_id() ],
+				$response,
+				[ 'url' => $attachment->get_url() ]
+			)
+		);
 	}
 
 	/**
@@ -407,12 +496,19 @@ final class Attachment extends Controller {
 		$parent = $attachment->get_parent();
 
 		if ( empty( $parent ) ) {
-			return hp\rest_error( 400 );
+			return hp\rest_error( 404 );
 		}
 
 		// Check permissions.
 		if ( ! current_user_can( 'edit_others_posts' ) && ! hivepress()->attachment->is_editable_parent( $parent, $attachment->get_parent_field() ) ) {
 			return hp\rest_error( 403 );
+		}
+
+		// Get parent field.
+		$parent_field = hp\get_array_value( $parent->_get_fields(), $attachment->get_parent_field() );
+
+		if ( empty( $parent_field ) || $parent_field::get_meta( 'name' ) !== 'attachment_upload' ) {
+			return hp\rest_error( 404 );
 		}
 
 		// Update attachment.
