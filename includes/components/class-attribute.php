@@ -1471,8 +1471,9 @@ final class Attribute extends Component {
 		if ( ! empty( $this->models[ $model ]['searchable'] ) && get_option( 'hp_enable_ajax_search' ) ) {
 			$form_args['attributes']['data-render'] = wp_json_encode(
 				[
-					'block' => 'page_container',
-					'event' => 'submit',
+					'block'   => 'page_container',
+					'loading' => 'page_content',
+					'event'   => 'submit',
 				]
 			);
 

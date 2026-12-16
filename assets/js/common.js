@@ -45,8 +45,9 @@ var hivepress = {
 	/**
 	 * Renders page block.
 	 */
-	function renderPage(url, block, push) {
+	function renderPage(url, block, push, loading) {
 		var container = $('[data-block=' + block + ']'),
+			loadingContainer = loading ? $('[data-block=' + loading + ']') : container,
 			renderURL = new URL(url),
 			pageURL = null;
 
@@ -55,6 +56,8 @@ var hivepress = {
 
 			return Promise.resolve();
 		}
+
+		loadingContainer.attr('data-state', 'loading');
 
 		renderURL.searchParams.set('_render', 1);
 
@@ -90,11 +93,13 @@ var hivepress = {
 
 			if (push && String(pageURL) !== window.location.href) {
 				if (!history.state || !history.state.hivepressBlock) {
-					history.replaceState($.extend({}, history.state, { hivepressBlock: block }), '');
+					history.replaceState($.extend({}, history.state, { hivepressBlock: block, hivepressLoading: loading }), '');
 				}
 
-				history.pushState({ hivepressBlock: block }, '', String(pageURL));
+				history.pushState({ hivepressBlock: block, hivepressLoading: loading }, '', String(pageURL));
 			}
+
+			loadingContainer.attr('data-state', '');
 
 			container.replaceWith(newContainer);
 
@@ -1204,7 +1209,8 @@ var hivepress = {
 
 				function renderBlock() {
 					var url = new URL(renderSettings.url),
-						container = $('[data-block=' + renderSettings.block + ']');
+						container = $('[data-block=' + renderSettings.block + ']'),
+						loadingContainer = $();
 
 					if (!hivepress.isLocalURL(url)) {
 						return;
@@ -1222,7 +1228,11 @@ var hivepress = {
 						element.attr('data-state', 'loading');
 					}
 
-					container.attr('data-state', 'loading');
+					if (!renderSettings.hasOwnProperty('interval')) {
+						loadingContainer = renderSettings.loading ? $('[data-block=' + renderSettings.loading + ']') : container;
+
+						loadingContainer.attr('data-state', 'loading');
+					}
 
 					url.searchParams.set('_render', true);
 
@@ -1243,6 +1253,8 @@ var hivepress = {
 						complete: function (xhr) {
 							var response = xhr.responseJSON;
 
+							loadingContainer.attr('data-state', '');
+
 							if (typeof response !== 'undefined' && response.hasOwnProperty('data') && response.data.hasOwnProperty('html')) {
 								var newContainer = $(response.data.html);
 
@@ -1251,8 +1263,6 @@ var hivepress = {
 								}
 
 								if ('append' === renderSettings.type) {
-									container.attr('data-state', '');
-
 									container.append(newContainer);
 								} else {
 									container.replaceWith(newContainer);
@@ -1322,6 +1332,7 @@ var hivepress = {
 				if ('change' === renderSettings.event) {
 					form.on('change', function () {
 						var container = $('[data-block=' + renderSettings.block + ']'),
+							loadingContainer = renderSettings.loading ? $('[data-block=' + renderSettings.loading + ']') : container,
 							data = new FormData(form.get(0)),
 							request = form.data('renderRequest');
 
@@ -1329,11 +1340,11 @@ var hivepress = {
 							return;
 						}
 
-						if (container.attr('data-state') === 'loading') {
+						if (request && loadingContainer.attr('data-state') === 'loading') {
 							request.abort();
 						}
 
-						container.attr('data-state', 'loading');
+						loadingContainer.attr('data-state', 'loading');
 
 						data.append('_render', true);
 						data.delete('_wpnonce');
@@ -1352,12 +1363,12 @@ var hivepress = {
 							complete: function (xhr) {
 								var response = xhr.responseJSON;
 
+								loadingContainer.attr('data-state', '');
+
 								if (typeof response !== 'undefined' && response.hasOwnProperty('data') && response.data.hasOwnProperty('html')) {
 									var newContainer = $(response.data.html);
 
 									if ('append' === renderSettings.type) {
-										container.attr('data-state', '');
-
 										container.append(newContainer);
 									} else {
 										container.replaceWith(newContainer);
@@ -1390,10 +1401,11 @@ var hivepress = {
 					messageContainer.hide().html('').removeClass(messageClass + '--success ' + messageClass + '--error');
 
 					if (renderSettings && renderSettings.event === 'submit') {
-						var renderContainer = $('[data-block=' + renderSettings.block + ']');
+						var renderContainer = $('[data-block=' + renderSettings.block + ']'),
+							loadingContainer = renderSettings.loading ? $('[data-block=' + renderSettings.loading + ']') : renderContainer;
 
 						if (renderContainer.length) {
-							renderContainer.attr('data-state', 'loading');
+							loadingContainer.attr('data-state', 'loading');
 
 							formData.append('_render', true);
 						}
@@ -1472,7 +1484,7 @@ var hivepress = {
 							}
 
 							if (renderSettings && renderSettings.event === 'submit' && renderContainer.length) {
-								renderContainer.attr('data-state', '');
+								loadingContainer.attr('data-state', '');
 
 								if (typeof response !== 'undefined' && response.hasOwnProperty('data') && response.data.hasOwnProperty('html')) {
 									var newContainer = $(response.data.html);
@@ -1504,7 +1516,7 @@ var hivepress = {
 					setTimeout(function () {
 						url.search = form.serialize();
 
-						renderPage(url, renderSettings.block, true).finally(function () {
+						renderPage(url, renderSettings.block, true, renderSettings.loading).finally(function () {
 							submitButton.prop('disabled', false);
 							submitButton.attr('data-state', '');
 						});
@@ -1618,7 +1630,7 @@ var hivepress = {
 			var state = e.originalEvent.state;
 
 			if (state && state.hivepressBlock) {
-				renderPage(window.location.href, state.hivepressBlock, false);
+				renderPage(window.location.href, state.hivepressBlock, false, state.hivepressLoading);
 			}
 		});
 

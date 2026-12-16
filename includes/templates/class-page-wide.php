@@ -36,7 +36,8 @@ abstract class Page_Wide extends Page {
 								'_order'     => 10,
 
 								'attributes' => [
-									'class' => [ 'hp-page__content' ],
+									'class'      => [ 'hp-page__content' ],
+									'data-block' => 'page_content',
 								],
 
 								'blocks'     => [
