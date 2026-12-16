@@ -101,9 +101,26 @@ var hivepress = {
 
 			loadingContainer.attr('data-state', '');
 
+			$('html, body').stop(true);
+
 			container.replaceWith(newContainer);
 
 			hivepress.initUI(newContainer);
+
+			if (push) {
+				var scrollContainer = $('[data-block=' + (loading || block) + ']').first();
+
+				if (scrollContainer.length && scrollContainer.offset().top < $(window).scrollTop()) {
+					$('html, body').animate({
+						scrollTop: scrollContainer.offset().top,
+					}, {
+						duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500,
+						step: function (now, tween) {
+							tween.end = scrollContainer.offset().top;
+						},
+					});
+				}
+			}
 		}).catch(function (error) {
 			if (error.name !== 'AbortError') {
 				window.location.href = url;
@@ -410,16 +427,21 @@ var hivepress = {
 						delay: 250,
 						cache: true,
 						data: function (params) {
-							return {
+							var data = {
 								's': params.term,
 								'search': params.term,
 								'parent_value': field.data('parent-value'),
 								'_page': params.page,
-								'_wpnonce': hivepressCoreData.apiNonce,
 
 								// @deprecated since core version 1.8.5.
 								'context': 'list',
 							};
+
+							if ($('body').hasClass('logged-in') || $('body').hasClass('wp-admin')) {
+								data['_wpnonce'] = hivepressCoreData.apiNonce;
+							}
+
+							return data;
 						},
 						processResults: function (response) {
 							var results = [],
