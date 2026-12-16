@@ -1135,7 +1135,7 @@ final class Admin extends Component {
 				if ( in_array( $screen, (array) hp\prefix( $args['screen'] ), true ) ) {
 
 					/**
-					 * Filters meta box properties. The dynamic part of the hook refers to the meta box name (e.g. `listing_settings`). You can check the available meta boxes in the `includes/configs/meta-boxes.php` file of HivePress.
+					 * Filters meta box properties. The properties include the meta box `title`, the `screen` where it's displayed (e.g. `listing`), and `fields` keyed by names, with field parameters (e.g. `label`, `type`) as values. By adding a new field, you can display and save a custom value in the WordPress admin area. The dynamic part of the hook refers to the meta box name (e.g. `listing_settings`). You can check the available meta boxes in the `includes/configs/meta-boxes.php` file of HivePress and its extensions.
 					 *
 					 * @hook hivepress/v1/meta_boxes/{meta_box_name}
 					 * @param {array} $props Meta box properties.

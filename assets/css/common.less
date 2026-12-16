@@ -100,7 +100,8 @@
 	Blocks
 	--------------------------------------------------------------*/
 	&-block,
-	&-form {
+	&-form,
+	&-page [data-block] {
 		&[data-state=loading] {
 			position: relative;
 			opacity: 0.5;
@@ -315,6 +316,7 @@
 		&--text,
 		&--textarea,
 		&--url {
+			box-sizing: border-box;
 			width: 100%;
 			min-width: 1px;
 		}

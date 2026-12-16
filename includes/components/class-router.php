@@ -85,7 +85,7 @@ final class Router extends Component {
 	 *
 	 * @return array
 	 */
-	protected function get_routes() {
+	public function get_routes() {
 		if ( empty( $this->routes ) ) {
 
 			// Merge routes.
@@ -193,14 +193,23 @@ final class Router extends Component {
 	 * Gets URL parameters.
 	 *
 	 * @param string $name Route name.
+	 * @param bool   $patterns Include patterns?
 	 * @return array
 	 */
-	protected function get_url_params( $name ) {
-		preg_match_all( '/<([a-z_]+)>/', $this->get_url_path( $name ), $params );
+	public function get_url_params( $name, $patterns = false ) {
+		if ( $patterns ) {
+			preg_match_all( '/\(\?P<([a-z_]+)>([^\)]+)\)/', $this->get_url_path( $name ), $matches );
 
-		array_shift( $params );
+			$params = array_combine( $matches[1], $matches[2] );
+		} else {
+			preg_match_all( '/<([a-z_]+)>/', $this->get_url_path( $name ), $params );
 
-		return hp\get_first_array_value( $params );
+			array_shift( $params );
+
+			$params = hp\get_first_array_value( $params );
+		}
+
+		return $params;
 	}
 
 	/**

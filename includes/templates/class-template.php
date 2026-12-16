@@ -104,7 +104,7 @@ abstract class Template {
 		foreach ( hp\get_class_parents( static::class ) as $class ) {
 
 			/**
-			 * Filters template blocks. At the time of this hook the template context is already available. The dynamic part of the hook refers to the template name (e.g. `listing_view_page`). The hook is also fired for all the parent template classes, starting from the base one (e.g. use `template` to filter all templates). You can check the available templates in the `includes/templates` directory of HivePress and its extensions.
+			 * Filters template blocks. At the time of this hook the template context is already available. The blocks are nested and keyed by names, so you can use the `hivepress()->template->merge_blocks()` and `hivepress()->template->fetch_block()` methods to change, add or remove blocks by name. The dynamic part of the hook refers to the template name (e.g. `listing_view_page`). The hook is also fired for all the parent template classes, starting from the base one (e.g. use `template` to filter all templates). You can check the available templates in the `includes/templates` directory of HivePress and its extensions.
 			 *
 			 * @hook hivepress/v1/templates/{template_name}/blocks
 			 * @param {array} $blocks Template blocks.

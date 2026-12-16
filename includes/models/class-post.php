@@ -72,21 +72,8 @@ abstract class Post extends Model {
 		foreach ( $object->_get_fields() as $field_name => $field ) {
 			if ( $field->get_arg( '_relation' ) === 'many_to_many' ) {
 
-				// Get cache group.
-				$cache_group = hivepress()->model->get_cache_group( 'term', $field->get_arg( '_alias' ) );
-
 				// Get post terms.
-				$term_ids = hivepress()->cache->get_post_cache( $post['ID'], [ 'fields' => 'ids' ], $cache_group );
-
-				if ( is_null( $term_ids ) ) {
-					$term_ids = wp_get_post_terms( $post['ID'], $field->get_arg( '_alias' ), [ 'fields' => 'ids' ] );
-
-					if ( is_array( $term_ids ) && count( $term_ids ) <= 100 ) {
-						hivepress()->cache->set_post_cache( $post['ID'], [ 'fields' => 'ids' ], $cache_group, $term_ids );
-					}
-				}
-
-				$values[ $field_name ] = $term_ids;
+				$values[ $field_name ] = hivepress()->post->get_term_ids( $post['ID'], $field->get_arg( '_alias' ) );
 			} elseif ( $field->get_arg( '_external' ) ) {
 
 				// Get meta value.

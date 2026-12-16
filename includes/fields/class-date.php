@@ -270,6 +270,30 @@ class Date extends Field {
 	}
 
 	/**
+	 * Gets JSON schema.
+	 *
+	 * @return array|null
+	 */
+	public function get_schema() {
+		$schema = [
+			'type' => 'string',
+		];
+
+		if ( 'Y-m-d' === $this->format ) {
+			$schema['format'] = 'date';
+		}
+
+		if ( $this->multiple ) {
+			$schema = [
+				'type'  => 'array',
+				'items' => $schema,
+			];
+		}
+
+		return $schema;
+	}
+
+	/**
 	 * Normalizes field value.
 	 */
 	protected function normalize() {

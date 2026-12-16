@@ -465,6 +465,15 @@ abstract class Field {
 	}
 
 	/**
+	 * Gets JSON schema.
+	 *
+	 * @return array|null
+	 */
+	public function get_schema() {
+		return null;
+	}
+
+	/**
 	 * Checks if field is disabled.
 	 *
 	 * @return bool
@@ -523,9 +532,7 @@ abstract class Field {
 		$this->errors = [];
 
 		if ( $this->required && is_null( $this->value ) ) {
-
-			/* translators: %s: field label. */
-			$this->errors['required'] = sprintf( esc_html__( '"%s" field is required.', 'hivepress' ), $this->get_label( true ) );
+			$this->errors['required'] = sprintf( hivepress()->translator->get_string( 'field_is_required' ), $this->get_label( true ) );
 		}
 
 		return empty( $this->errors );
@@ -554,10 +561,10 @@ abstract class Field {
 		foreach ( hp\get_class_parents( static::class ) as $class ) {
 
 			/**
-			 * Filters the field display value. The dynamic part of the hook refers to the field type (e.g. `textarea`). The hook is also fired for all the parent field classes, starting from the base one (e.g. use `field` to filter all fields). You can check the available field types in the `includes/fields` directory of HivePress and its extensions.
+			 * Filters the field display value. The value is already escaped and isn't escaped after this hook, so make sure to escape any values you add to it. The dynamic part of the hook refers to the field type (e.g. `textarea`). The hook is also fired for all the parent field classes, starting from the base one (e.g. use `field` to filter all fields). You can check the available field types in the `includes/fields` directory of HivePress and its extensions.
 			 *
 			 * @hook hivepress/v1/fields/{field_type}/display_value
-			 * @param {string} $value Display value.
+			 * @param {string} $value Display value, already escaped.
 			 * @param {object} $field Field object.
 			 * @return {string} Display value.
 			 */

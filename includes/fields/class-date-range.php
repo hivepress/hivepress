@@ -104,6 +104,20 @@ class Date_Range extends Date {
 	}
 
 	/**
+	 * Gets JSON schema.
+	 *
+	 * @return array|null
+	 */
+	public function get_schema() {
+		return [
+			'type'     => 'array',
+			'items'    => $this->min_field->get_schema(),
+			'minItems' => 2,
+			'maxItems' => 2,
+		];
+	}
+
+	/**
 	 * Normalizes field value.
 	 */
 	protected function normalize() {

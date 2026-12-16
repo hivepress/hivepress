@@ -44,6 +44,19 @@ class Attachment extends Post {
 		$args = hp\merge_arrays(
 			[
 				'fields' => [
+					'title'        => [
+						'type'       => 'text',
+						'max_length' => 256,
+						'_alias'     => 'post_title',
+					],
+
+					'alt_text'     => [
+						'type'       => 'text',
+						'max_length' => 256,
+						'_alias'     => '_wp_attachment_image_alt',
+						'_external'  => true,
+					],
+
 					'mime_type'    => [
 						'type'       => 'text',
 						'max_length' => 256,

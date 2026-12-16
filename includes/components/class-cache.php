@@ -44,8 +44,7 @@ final class Cache extends Component {
 		add_action( 'hivepress/v1/models/post/update', [ $this, 'clear_post_cache' ], 1000, 2 );
 		add_action( 'hivepress/v1/models/post/delete', [ $this, 'clear_post_cache' ], 1000, 2 );
 
-		// Clear post term cache.
-		add_action( 'hivepress/v1/models/post/update_terms', [ $this, 'clear_post_term_cache' ], 1000, 3 );
+		add_action( 'deleted_post', [ $this, 'clear_deleted_post_cache' ] );
 
 		// Clear term cache.
 		add_action( 'hivepress/v1/models/term/create', [ $this, 'clear_term_cache' ], 1000, 2 );
@@ -111,7 +110,7 @@ final class Cache extends Component {
 	public function get_cache( $key, $group = null ) {
 
 		// Check status.
-		if ( ! $this->is_enabled() ) {
+		if ( ! is_null( $group ) && ! $this->is_enabled() ) {
 			return;
 		}
 
@@ -139,7 +138,7 @@ final class Cache extends Component {
 		$cache = null;
 
 		// Check status.
-		if ( ! $this->is_enabled() ) {
+		if ( ! is_null( $group ) && ! $this->is_enabled() ) {
 			return;
 		}
 
@@ -184,7 +183,7 @@ final class Cache extends Component {
 	public function set_cache( $key, $group, $value, $expiration = 0 ) {
 
 		// Check status.
-		if ( ! $this->is_enabled() ) {
+		if ( ! is_null( $group ) && ! $this->is_enabled() ) {
 			return;
 		}
 
@@ -216,7 +215,7 @@ final class Cache extends Component {
 	protected function set_meta_cache( $type, $id, $key, $group, $value, $expiration = DAY_IN_SECONDS ) {
 
 		// Check status.
-		if ( ! $this->is_enabled() ) {
+		if ( ! is_null( $group ) && ! $this->is_enabled() ) {
 			return;
 		}
 
@@ -247,7 +246,7 @@ final class Cache extends Component {
 	public function delete_cache( $key, $group = null ) {
 
 		// Check status.
-		if ( ! $this->is_enabled() ) {
+		if ( ! is_null( $group ) && ! $this->is_enabled() ) {
 			return;
 		}
 
@@ -273,7 +272,7 @@ final class Cache extends Component {
 	protected function delete_meta_cache( $type, $id, $key, $group = null ) {
 
 		// Check status.
-		if ( ! $this->is_enabled() ) {
+		if ( ! is_null( $group ) && ! $this->is_enabled() ) {
 			return;
 		}
 
@@ -527,7 +526,7 @@ final class Cache extends Component {
 						WHERE meta_key LIKE %s AND CAST(meta_value AS SIGNED) <= %d 
 						ORDER BY RAND() 
 						LIMIT 1000;",
-						'\_transient\_timeout\_%',
+						'\_transient\_timeout\_hp\_%',
 						time()
 					),
 					ARRAY_A
@@ -594,21 +593,23 @@ final class Cache extends Component {
 	}
 
 	/**
-	 * Clears post term cache.
+	 * Clears deleted post cache.
 	 *
-	 * @param int    $post_id Post ID.
-	 * @param string $post_type Post type.
-	 * @param string $taxonomy Taxonomy name.
+	 * @param int $post_id Post ID.
 	 */
-	public function clear_post_term_cache( $post_id, $post_type, $taxonomy ) {
+	public function clear_deleted_post_cache( $post_id ) {
+		global $wpdb;
 
-		// Check status.
-		if ( ! $this->is_enabled() ) {
-			return;
-		}
-
-		// Delete meta cache.
-		$this->delete_post_cache( $post_id, null, hivepress()->model->get_cache_group( 'term', $taxonomy ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk deletion of HivePress meta transients left for the deleted post, there is no API for this.
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->postmeta} WHERE post_id = %d AND ( meta_key LIKE %s OR meta_key LIKE %s );",
+				$post_id,
+				'\_transient\_hp\_%',
+				'\_transient\_timeout\_hp\_%'
+			)
+		);
+		// phpcs:enable
 	}
 
 	/**

@@ -306,7 +306,7 @@ final class Attribute extends Component {
 		}
 
 		// Get category IDs.
-		$category_ids = wp_get_post_terms( $id, hp\prefix( $this->get_category_model( $model ) ), [ 'fields' => 'ids' ] );
+		$category_ids = hivepress()->post->get_term_ids( $id, hp\prefix( $this->get_category_model( $model ) ) );
 
 		return $category_ids;
 	}
@@ -829,7 +829,7 @@ final class Attribute extends Component {
 			}
 
 			/**
-			 * Filters model attributes. By adding a new attribute to the filtered array, you can add a new field to the model forms and meta boxes, enable the search filter and a sorting option for it. The dynamic part of the hook refers to the model name (e.g. `listing`, `vendor`).
+			 * Filters model attributes. By adding a new attribute to the filtered array, you can add a new field to the model forms and meta boxes, enable the search filter and a sorting option for it. The dynamic part of the hook refers to the model name (e.g. `listing`, `vendor`). By default, the array contains the attributes added in the WordPress admin area. The array keys are attribute names, and the values are attribute configurations. In each configuration, the `edit_field` and `search_field` arguments contain the field parameters (e.g. `label`, `type`) for the edit forms and the search forms, and flags like `editable`, `searchable`, `filterable` and `sortable` set where the attribute is used.
 			 *
 			 * @hook hivepress/v1/models/{model_name}/attributes
 			 * @param {array} $attributes Attribute configurations.
@@ -862,9 +862,12 @@ final class Attribute extends Component {
 
 					if ( $source_url && esc_url_raw( true ) === esc_url_raw( $source_url ) ) {
 						foreach ( $field_contexts as $field_context ) {
-							$source_url = hp\get_array_value( $attributes[ $attribute_name ][ $field_context . '_field' ], 'source' );
+							$source_url = hp\get_array_value( hp\get_array_value( $attributes[ $attribute_name ], $field_context . '_field' ), 'source' );
 
-							if ( false === $source_url ) {
+							// Get field settings.
+							$field_settings = hp\call_class_method( '\HivePress\Fields\\' . hp\get_array_value( hp\get_array_value( $attributes[ $attribute_name ], $field_context . '_field' ), 'type' ), 'get_meta', [ 'settings' ] );
+
+							if ( false === $source_url || ( is_array( $field_settings ) && ! isset( $field_settings['source'] ) ) ) {
 								unset( $attributes[ $attribute_name ][ $field_context . '_field' ]['source'] );
 							} else {
 								$attributes[ $attribute_name ][ $field_context . '_field' ]['source'] = hivepress()->router->get_url(
@@ -1200,19 +1203,7 @@ final class Attribute extends Component {
 		$category_ids = null;
 
 		if ( 'user' !== $model ) {
-			$category_ids = null;
-
-			if ( $object->get_id() ) {
-				$category_ids = hivepress()->cache->get_post_cache( $object->get_id(), [ 'fields' => 'ids' ], 'models/' . $category_model );
-			}
-
-			if ( is_null( $category_ids ) ) {
-				$category_ids = $this->get_category_ids( $model, $object );
-
-				if ( $object->get_id() && is_array( $category_ids ) && count( $category_ids ) <= 100 ) {
-					hivepress()->cache->set_post_cache( $object->get_id(), [ 'fields' => 'ids' ], 'models/' . $category_model, $category_ids );
-				}
-			}
+			$category_ids = $this->get_category_ids( $model, $object );
 
 			// Make category required.
 			if ( isset( $fields['categories'] ) && $this->requires_category_model( $model ) ) {
@@ -1471,8 +1462,9 @@ final class Attribute extends Component {
 		if ( ! empty( $this->models[ $model ]['searchable'] ) && get_option( 'hp_enable_ajax_search' ) ) {
 			$form_args['attributes']['data-render'] = wp_json_encode(
 				[
-					'block' => 'page_container',
-					'event' => 'submit',
+					'block'   => 'page_container',
+					'loading' => 'page_content',
+					'event'   => 'submit',
 				]
 			);
 
@@ -1561,7 +1553,7 @@ final class Attribute extends Component {
 		}
 
 		// Get category ID.
-		$category_id = $this->get_category_id( $model );
+		$category_id = $this->get_category_id( $model, true );
 
 		// Set query arguments.
 		$query_args = [
@@ -2429,7 +2421,7 @@ final class Attribute extends Component {
 		$query->set( 'tax_query', $tax_query );
 
 		/**
-		 * Fires when models are being queried (e.g. on the archive, category, or search pages). The dynamic part of the hook refers to the model name (e.g. `listing`, `vendor`).
+		 * Fires when models are being queried (e.g. on the archive, category, or search pages). The dynamic part of the hook refers to the model name (e.g. `listing`, `vendor`). It's fired before the query is run, only for the main page query or a custom query with search parameters, so it doesn't affect other model queries.
 		 *
 		 * @hook hivepress/v1/models/{model_name}/query
 		 * @param {WP_Query} $query Query object.

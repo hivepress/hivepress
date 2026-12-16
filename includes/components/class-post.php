@@ -40,6 +40,33 @@ final class Post extends Component {
 	}
 
 	/**
+	 * Gets term IDs.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $taxonomy Taxonomy name.
+	 * @return mixed
+	 */
+	public function get_term_ids( $post_id, $taxonomy ) {
+
+		// Get cached terms.
+		$terms = get_object_term_cache( $post_id, $taxonomy );
+
+		if ( false === $terms && taxonomy_exists( $taxonomy ) ) {
+
+			// Update term cache.
+			update_object_term_cache( $post_id, get_taxonomy( $taxonomy )->object_type );
+
+			$terms = get_object_term_cache( $post_id, $taxonomy );
+		}
+
+		if ( is_array( $terms ) ) {
+			return wp_list_pluck( $terms, 'term_id' );
+		}
+
+		return wp_get_post_terms( $post_id, $taxonomy, [ 'fields' => 'ids' ] );
+	}
+
+	/**
 	 * Registers post types.
 	 */
 	public function register_post_types() {

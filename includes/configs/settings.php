@@ -431,8 +431,8 @@ return [
 				'fields' => [
 					'enable_cache' => [
 						'label'       => esc_html__( 'Cache', 'hivepress' ),
-						'caption'     => esc_html__( 'Enable caching', 'hivepress' ),
-						'description' => esc_html__( 'Check this option to cache query results and other HivePress data for better performance.', 'hivepress' ),
+						'caption'     => esc_html__( 'Enable query caching', 'hivepress' ),
+						'description' => esc_html__( 'Check this option to cache query results for better performance.', 'hivepress' ),
 						'type'        => 'checkbox',
 						'default'     => true,
 						'_order'      => 10,
@@ -449,7 +449,7 @@ return [
 						'label'   => hivepress()->translator->get_string( 'filter_form' ),
 						'caption' => esc_html__( 'Apply search filters automatically', 'hivepress' ),
 						'type'    => 'checkbox',
-						'default' => true,
+						'default' => false,
 						'_order'  => 10,
 					],
 				],
@@ -497,6 +497,20 @@ return [
 				'title'  => 'Google',
 				'fields' => [],
 				'_order' => 20,
+			],
+
+			'mcp'       => [
+				'title'  => 'MCP',
+				'_order' => 5,
+
+				'fields' => [
+					'enable_mcp' => [
+						'label'   => esc_html__( 'AI Agents', 'hivepress' ),
+						'caption' => esc_html__( 'Allow access via MCP', 'hivepress' ),
+						'type'    => 'checkbox',
+						'_order'  => 10,
+					],
+				],
 			],
 
 			'hivepress' => [

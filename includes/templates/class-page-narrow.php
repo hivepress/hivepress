@@ -45,7 +45,8 @@ abstract class Page_Narrow extends Page {
 										'_order'     => 10,
 
 										'attributes' => [
-											'class' => [ 'hp-page__content', 'hp-col-sm-4', 'hp-col-sm-offset-4', 'hp-col-xs-12' ],
+											'class'      => [ 'hp-page__content', 'hp-col-sm-4', 'hp-col-sm-offset-4', 'hp-col-xs-12' ],
+											'data-block' => 'page_content',
 										],
 
 										'blocks'     => [

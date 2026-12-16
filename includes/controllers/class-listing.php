@@ -35,12 +35,13 @@ final class Listing extends Controller {
 					 * @OA\Get(
 					 *     path="/listings",
 					 *     summary="Get listings",
-					 *     description="Gets published listings matching the search parameters, the same as on the listings search page. In addition to the default parameters, you can also use the search parameters added via the listing attributes or HivePress extensions. Pages beyond the last one return no results. Requires a user who can edit other users' posts (e.g. administrator or editor).",
+					 *     description="Gets published, pending or draft listings matching the search parameters, the same as on the listings search page. In addition to the default parameters, you can also use the search parameters added via the listing attributes or HivePress extensions. Pages beyond the last one return no results. Available only to users with the administrator or editor role.",
 					 *     tags={"Listings"},
 					 *     @OA\Parameter(name="s", description="Search keywords.", in="query", @OA\Schema(type="string")),
 					 *     @OA\Parameter(name="_category", description="Category ID.", in="query", @OA\Schema(type="integer")),
 					 *     @OA\Parameter(name="_sort", description="Sort order, `title` or a sortable attribute name with the `__asc` or `__desc` suffix.", in="query", @OA\Schema(type="string")),
 					 *     @OA\Parameter(name="_page", description="Page number.", in="query", @OA\Schema(type="integer", minimum=1, default=1)),
+					 *     @OA\Parameter(name="_status", description="Listing status, `draft`, `pending` or `publish`.", in="query", @OA\Schema(type="string", enum={"draft", "pending", "publish"}, default="publish")),
 					 *     @OA\Response(
 					 *       response="200",
 					 *       description="Listings matching the search parameters.",
@@ -72,6 +73,80 @@ final class Listing extends Controller {
 						'method' => 'GET',
 						'action' => [ $this, 'get_listings' ],
 						'rest'   => true,
+
+						'mcp'    => [
+							'label'        => hivepress()->translator->get_string( 'search_listings' ),
+							'description'  => hivepress()->translator->get_string( 'searches_published_entries' ),
+							'input_form'   => [ 'listing_search', 'listing_filter', 'listing_sort' ],
+
+							'input_schema' => [
+								'properties' => [
+									'_page'   => [
+										'type'    => 'integer',
+										'minimum' => 1,
+									],
+
+									'_status' => [
+										'type' => 'string',
+										'enum' => [ 'draft', 'pending', 'publish' ],
+									],
+								],
+							],
+						],
+					],
+
+					/**
+					 * @OA\Post(
+					 *     path="/listings",
+					 *     summary="Create a listing",
+					 *     description="Creates a listing with the provided fields. In addition to the default listing fields, you can also set the category and custom fields added via the listing attributes or HivePress extensions. Listings created by users with the administrator or editor role are published right away, unless the `status` field is set to `draft` or `pending`. For other users, the fields are saved to a single draft listing that has to be submitted on the website.",
+					 *     tags={"Listings"},
+					 *     @OA\RequestBody(@OA\JsonContent(ref="#/components/schemas/Listing")),
+					 *     @OA\Response(
+					 *       response="201",
+					 *       description="Listing created.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="Listing ID.")
+					 *         )
+					 *       )
+					 *     ),
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="Draft listing saved.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="Listing ID.")
+					 *         )
+					 *       )
+					 *     )
+					 * )
+					 */
+					'listing_create_action'        => [
+						'base'     => 'listings_resource',
+						'method'   => 'POST',
+						'action'   => [ $this, 'create_listing' ],
+						'throttle' => 10,
+						'rest'     => true,
+
+						'mcp'      => [
+							'label'        => hivepress()->translator->get_string( 'add_listing' ),
+							'description'  => hivepress()->translator->get_string( 'creates_new_entry' ),
+							'input_form'   => 'listing_submit',
+
+							'input_schema' => [
+								'properties' => [
+									'status' => [
+										'type' => 'string',
+										'enum' => [ 'draft', 'pending', 'publish' ],
+									],
+								],
+							],
+						],
 					],
 
 					/**
@@ -82,22 +157,50 @@ final class Listing extends Controller {
 					*     required=true,
 					*     @OA\Schema(type="integer"),
 					* ),
+					* @OA\Get(
+					*     path="/listings/{listing_id}",
+					*     summary="Get a listing",
+					*     description="Gets a listing with any status, except for listings in the trash. Available only to users with the administrator or editor role.",
+					*     tags={"Listings"},
+					*     @OA\Parameter(ref="#/components/parameters/listing_id"),
+					*     @OA\Response(
+					*       response="200",
+					*       description="Listing details.",
+					*       @OA\JsonContent(
+					*         @OA\Property(
+					*           property="data",
+					*           allOf={
+					*             @OA\Schema(@OA\Property(property="id", type="integer", description="Listing ID.")),
+					*             @OA\Schema(ref="#/components/schemas/Listing")
+					*           }
+					*         )
+					*       )
+					*     )
+					* )
 					*/
 					'listing_resource'             => [
-						'base' => 'listings_resource',
-						'path' => '/(?P<listing_id>\d+)',
-						'rest' => true,
+						'base'   => 'listings_resource',
+						'path'   => '/(?P<listing_id>\d+)',
+						'method' => 'GET',
+						'action' => [ $this, 'get_listing' ],
+						'rest'   => true,
+
+						'mcp'    => [
+							'label'       => hivepress()->translator->get_string( 'view_listing' ),
+							'description' => hivepress()->translator->get_string( 'returns_entry_details' ),
+						],
 					],
 
 					/**
 					 * @OA\Post(
 					 *     path="/listings/{listing_id}",
 					 *     summary="Update a listing",
-					 *     description="In addition to the default listing fields, you can also update custom fields added via the listing attributes or HivePress extensions.",
+					 *     description="Updates all the listing fields, so fields that are not provided are cleared. In addition to the default listing fields, you can also update custom fields added via the listing attributes or HivePress extensions. Users can update their own draft or published listings, while administrators and editors can update any listing. Changes to fields that require review set the listing status to pending, unless made by administrators or editors.",
 					 *     tags={"Listings"},
 					 *     @OA\Parameter(ref="#/components/parameters/listing_id"),
 					 *     @OA\RequestBody(@OA\JsonContent(ref="#/components/schemas/Listing")),
-					 *     @OA\Response(response="200", description="")
+					 *     @OA\Response(response="200", description="Listing updated."),
+					 *     @OA\Response(response="202", description="Listing updated and set to pending.")
 					 * )
 					 */
 					'listing_update_action'        => [
@@ -106,6 +209,41 @@ final class Listing extends Controller {
 						'action'   => [ $this, 'update_listing' ],
 						'throttle' => 20,
 						'rest'     => true,
+					],
+
+					/**
+					 * @OA\Patch(
+					 *     path="/listings/{listing_id}",
+					 *     summary="Partially update a listing",
+					 *     description="Updates only the provided listing fields, while other fields keep their values. In addition to the default listing fields, you can also update custom fields added via the listing attributes or HivePress extensions. Users can update their own draft or published listings, while administrators and editors can update any listing. Changes to fields that require review set the listing status to pending, unless made by administrators or editors. Administrators and editors can also set the `status` field to `draft`, `pending` or `publish`.",
+					 *     tags={"Listings"},
+					 *     @OA\Parameter(ref="#/components/parameters/listing_id"),
+					 *     @OA\RequestBody(@OA\JsonContent(ref="#/components/schemas/Listing")),
+					 *     @OA\Response(response="200", description="Listing updated."),
+					 *     @OA\Response(response="202", description="Listing updated and set to pending.")
+					 * )
+					 */
+					'listing_patch_action'         => [
+						'base'     => 'listing_resource',
+						'method'   => 'PATCH',
+						'action'   => [ $this, 'update_listing' ],
+						'throttle' => 20,
+						'rest'     => true,
+
+						'mcp'      => [
+							'label'        => hivepress()->translator->get_string( 'edit_listing' ),
+							'description'  => hivepress()->translator->get_string( 'updates_provided_fields' ),
+							'input_form'   => 'listing_update',
+
+							'input_schema' => [
+								'properties' => [
+									'status' => [
+										'type' => 'string',
+										'enum' => [ 'draft', 'pending', 'publish' ],
+									],
+								],
+							],
+						],
 					],
 
 					/**
@@ -155,9 +293,10 @@ final class Listing extends Controller {
 					 * @OA\Delete(
 					 *     path="/listings/{listing_id}",
 					 *     summary="Delete a listing",
+					 *     description="Moves a listing to the trash. Users can delete their own draft or published listings, while administrators and editors can delete any listing.",
 					 *     tags={"Listings"},
 					 *     @OA\Parameter(ref="#/components/parameters/listing_id"),
-					 *     @OA\Response(response="204", description="")
+					 *     @OA\Response(response="204", description="Listing moved to the trash.")
 					 * )
 					 */
 					'listing_delete_action'        => [
@@ -166,6 +305,11 @@ final class Listing extends Controller {
 						'action'   => [ $this, 'delete_listing' ],
 						'throttle' => 10,
 						'rest'     => true,
+
+						'mcp'      => [
+							'label'       => hivepress()->translator->get_string( 'delete_listing' ),
+							'description' => hivepress()->translator->get_string( 'moves_entry_to_trash' ),
+						],
 					],
 
 					'listings_view_page'           => [
@@ -319,6 +463,13 @@ final class Listing extends Controller {
 			return hp\rest_error( 403 );
 		}
 
+		// Get status.
+		$status = $request->get_param( '_status' ) ? $request->get_param( '_status' ) : 'publish';
+
+		if ( ! in_array( $status, [ 'draft', 'pending', 'publish' ], true ) ) {
+			return hp\rest_error( 400 );
+		}
+
 		// Get search query.
 		$search_query = $request->get_param( 's' );
 
@@ -329,7 +480,7 @@ final class Listing extends Controller {
 		// Get listings.
 		$listings = Models\Listing::query()->filter(
 			[
-				'status' => 'publish',
+				'status' => $status,
 			]
 		)->search( is_string( $search_query ) ? wp_slash( $search_query ) : '' )
 		->limit( $per_page )
@@ -366,6 +517,132 @@ final class Listing extends Controller {
 	}
 
 	/**
+	 * Creates listing.
+	 *
+	 * @param WP_REST_Request $request API request.
+	 * @return WP_Rest_Response
+	 */
+	public function create_listing( $request ) {
+
+		// Check authentication.
+		if ( ! is_user_logged_in() ) {
+			return hp\rest_error( 401 );
+		}
+
+		// Check permissions.
+		if ( ! current_user_can( 'edit_others_posts' ) && ! get_option( 'hp_listing_enable_submission' ) ) {
+			return hp\rest_error( 403 );
+		}
+
+		// Get status.
+		// @todo remove when the status field is added to the submit form.
+		$status = null;
+
+		if ( current_user_can( 'edit_others_posts' ) ) {
+			$status = $request->get_param( 'status' ) ? $request->get_param( 'status' ) : 'publish';
+
+			if ( ! in_array( $status, [ 'draft', 'pending', 'publish' ], true ) ) {
+				return hp\rest_error( 400 );
+			}
+		}
+
+		// Get listing.
+		$listing = hivepress()->model->get_draft( 'listing' );
+
+		if ( empty( $listing ) ) {
+			return hp\rest_error( 400 );
+		}
+
+		// Get category ID.
+		$category_id = hp\get_first_array_value( (array) $request->get_param( 'categories' ) );
+
+		// Update categories.
+		if ( ! $listing->set_categories( $category_id )->save_categories() ) {
+			return hp\rest_error( 400, $listing->_get_errors() );
+		}
+
+		// Refresh listing.
+		$listing = Models\Listing::query()->get_by_id( $listing->get_id() );
+
+		// Validate form.
+		$form = ( new Forms\Listing_Submit( [ 'model' => $listing ] ) )->set_values( $request->get_params() );
+
+		if ( ! $form->validate() ) {
+			return hp\rest_error( 400, $form->get_errors() );
+		}
+
+		// Set values.
+		$listing->fill( $form->get_values() );
+
+		if ( $status ) {
+
+			// Set status.
+			$listing->fill(
+				[
+					'status'  => $status,
+					'drafted' => null,
+				]
+			);
+		}
+
+		if ( ! $listing->save() ) {
+			return hp\rest_error( 400, $listing->_get_errors() );
+		}
+
+		// Refresh listing.
+		// @todo remove when the listing is updated after each change.
+		$listing = Models\Listing::query()->get_by_id( $listing->get_id() );
+
+		hivepress()->listing->update_listing( $listing->get_id(), $listing );
+		hivepress()->attribute->update_model_snippet( $listing->get_id(), $listing );
+
+		// Get code.
+		$code = 201;
+
+		if ( $listing->get_status() === 'auto-draft' ) {
+			$code = 200;
+		}
+
+		return hp\rest_response(
+			$code,
+			[
+				'id' => $listing->get_id(),
+			]
+		);
+	}
+
+	/**
+	 * Gets listing.
+	 *
+	 * @param WP_REST_Request $request API request.
+	 * @return WP_Rest_Response
+	 */
+	public function get_listing( $request ) {
+
+		// Check authentication.
+		if ( ! is_user_logged_in() ) {
+			return hp\rest_error( 401 );
+		}
+
+		// Check permissions.
+		if ( ! current_user_can( 'edit_others_posts' ) ) {
+			return hp\rest_error( 403 );
+		}
+
+		// Get listing.
+		$listing = Models\Listing::query()->get_by_id( $request->get_param( 'listing_id' ) );
+
+		if ( empty( $listing ) || $listing->get_status() === 'trash' ) {
+			return hp\rest_error( 404 );
+		}
+
+		return hp\rest_response(
+			200,
+			array_merge( [ 'id' => $listing->get_id() ], $listing->serialize() )
+		);
+	}
+
+	/**
 	 * Updates listing.
 	 *
 	 * @param WP_REST_Request $request API request.
@@ -381,13 +658,25 @@ final class Listing extends Controller {
 		// Get listing.
 		$listing = Models\Listing::query()->get_by_id( $request->get_param( 'listing_id' ) );
 
-		if ( empty( $listing ) ) {
+		if ( empty( $listing ) || $listing->get_status() === 'trash' ) {
 			return hp\rest_error( 404 );
 		}
 
 		// Check permissions.
 		if ( ! current_user_can( 'edit_others_posts' ) && ( get_current_user_id() !== $listing->get_user__id() || ! in_array( $listing->get_status(), [ 'auto-draft', 'draft', 'publish' ], true ) ) ) {
 			return hp\rest_error( 403 );
+		}
+
+		// Get status.
+		// @todo remove when the status field is added to the update form.
+		$status = null;
+
+		if ( current_user_can( 'edit_others_posts' ) && $request->get_method() === 'PATCH' && ! is_null( $request->get_param( 'status' ) ) ) {
+			$status = $request->get_param( 'status' );
+
+			if ( $listing->get_status() === 'auto-draft' || ! in_array( $status, [ 'draft', 'pending', 'publish' ], true ) ) {
+				return hp\rest_error( 400 );
+			}
 		}
 
 		// Validate form.
@@ -399,7 +688,7 @@ final class Listing extends Controller {
 			$form = new Forms\Listing_Update( [ 'model' => $listing ] );
 		}
 
-		$form->set_values( $request->get_params() );
+		$form->set_values( $request->get_params(), $request->get_method() === 'PATCH' );
 
 		if ( ! $form->validate() ) {
 			return hp\rest_error( 400, $form->get_errors() );
@@ -408,7 +697,7 @@ final class Listing extends Controller {
 		// Get attributes.
 		$attributes = [];
 
-		if ( $listing->get_status() !== 'auto-draft' ) {
+		if ( $listing->get_status() !== 'auto-draft' && ! current_user_can( 'edit_others_posts' ) ) {
 			foreach ( $form->get_fields() as $field ) {
 				if ( hp\get_array_value( $field->get_args(), '_moderated' ) ) {
 					$value = call_user_func( [ $listing, 'get_' . $field->get_name() ] );
@@ -422,6 +711,11 @@ final class Listing extends Controller {
 
 		// Set values.
 		$listing->fill( $form->get_values() );
+
+		// @todo remove when the status field is added to the update form.
+		if ( $status ) {
+			$listing->set_status( $status );
+		}
 
 		if ( $attributes ) {
 			if ( $listing->get_status() === 'draft' && $listing->get_expired_time() && $listing->get_expired_time() < time() ) {
@@ -458,7 +752,7 @@ final class Listing extends Controller {
 		$code = 200;
 
 		if ( $attributes ) {
-			$code = 307;
+			$code = 202;
 		}
 
 		return hp\rest_response(
@@ -585,7 +879,7 @@ final class Listing extends Controller {
 		// Get listing.
 		$listing = Models\Listing::query()->get_by_id( $request->get_param( 'listing_id' ) );
 
-		if ( empty( $listing ) ) {
+		if ( empty( $listing ) || $listing->get_status() === 'trash' ) {
 			return hp\rest_error( 404 );
 		}
 

@@ -240,7 +240,7 @@ class Select extends Field {
 		if ( ! is_null( $this->value ) && $this->source ) {
 
 			/**
-			 * Filters the selectable field options. At the time of this hook the field value is already available.
+			 * Filters the options of a select field that loads its options remotely (e.g. via an AJAX search). It's fired only if the field value is set, so you can use it to load only the options that match the selected value.
 			 *
 			 * @hook hivepress/v1/fields/field/options
 			 * @param {array} $options Selectable options.
@@ -343,6 +343,51 @@ class Select extends Field {
 		} else {
 			$this->filter['operator'] = 'IN';
 		}
+	}
+
+	/**
+	 * Gets JSON schema.
+	 *
+	 * @return array|null
+	 */
+	public function get_schema() {
+		$schema = [
+			'type' => [ 'integer', 'string' ],
+		];
+
+		// Get options.
+		$options = [];
+
+		if ( ! $this->source ) {
+			foreach ( $this->options as $value => $option ) {
+				if ( '' !== $value && ! hp\get_array_value( $option, 'disabled' ) ) {
+					$options[ $value ] = $value . ': ' . ( is_array( $option ) ? hp\get_array_value( $option, 'label' ) : $option );
+				}
+			}
+		}
+
+		if ( count( $options ) > 100 ) {
+			$options = array_merge( array_slice( $options, 0, 100 ), [ '...' ] );
+		} elseif ( $options ) {
+			$schema['enum'] = array_keys( $options );
+		}
+
+		if ( $this->multiple ) {
+			$schema = array_filter(
+				[
+					'type'        => 'array',
+					'items'       => $schema,
+					'maxItems'    => absint( $this->max_values ),
+					'uniqueItems' => true,
+				]
+			);
+		}
+
+		if ( $options ) {
+			$schema['description'] = implode( '; ', $options );
+		}
+
+		return $schema;
 	}
 
 	/**

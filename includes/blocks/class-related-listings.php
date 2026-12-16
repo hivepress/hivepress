@@ -78,11 +78,11 @@ class Related_Listings extends Listings {
 		if ( hp\is_class_instance( $listing, '\HivePress\Models\Listing' ) ) {
 
 			/**
-			 * Fires when related models are being queried. The dynamic part of the hook refers to the model name (e.g. `listing`).
+			 * Fires when related models are being queried. The dynamic part of the hook refers to the model name (e.g. `listing`). You can use this hook to change the query criteria (e.g. to show listings from the same vendor). Currently, it's fired only for listings.
 			 *
 			 * @hook hivepress/v1/models/{model_name}/relate
-			 * @param {object} $query Query object.
-			 * @param {object} $object Model object.
+			 * @param {object} $query Model query object.
+			 * @param {object} $object Model object, which related models are queried for.
 			 */
 			do_action( 'hivepress/v1/models/listing/relate', $query, $listing );
 		}
