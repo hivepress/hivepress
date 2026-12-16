@@ -49,9 +49,10 @@ final class MCP extends Component {
 	 *
 	 * @param string $route_name Route name.
 	 * @param array  $args Ability arguments.
+	 * @param string $method Route method.
 	 * @return array
 	 */
-	protected function get_input_schema( $route_name, $args ) {
+	protected function get_input_schema( $route_name, $args, $method ) {
 
 		// Set schema defaults.
 		$schema = [
@@ -59,6 +60,56 @@ final class MCP extends Component {
 			'properties' => [],
 			'required'   => [],
 		];
+
+		// Get form.
+		$form = null;
+
+		if ( hp\get_array_value( $args, 'input_form' ) ) {
+			$form = hp\create_class_instance( '\HivePress\Forms\\' . $args['input_form'] );
+		}
+
+		if ( $form ) {
+
+			// Add form fields.
+			foreach ( $form->get_fields() as $field ) {
+				$field_schema = $field->get_schema();
+
+				if ( ! $field_schema || $field->is_disabled() ) {
+					continue;
+				}
+
+				// @todo remove decoding when strings are unescaped at the source.
+				$field_schema = array_merge(
+					$field_schema,
+					array_filter(
+						[
+							'title'       => wp_specialchars_decode( $field->get_label(), ENT_QUOTES ),
+							'description' => wp_specialchars_decode( wp_strip_all_tags( $field->get_description() ), ENT_QUOTES ),
+						]
+					)
+				);
+
+				if ( $field->is_required() ) {
+					if ( 'PATCH' !== $method ) {
+						$schema['required'][] = $field->get_name();
+					}
+				} else {
+
+					// Allow empty value.
+					$field_schema['type'] = array_merge( (array) $field_schema['type'], [ 'null' ] );
+				}
+
+				$schema['properties'][ $field->get_name() ] = $field_schema;
+			}
+		}
+
+		// Add custom parameters.
+		$custom_schema = hp\get_array_value( $args, 'input_schema' );
+
+		if ( $custom_schema ) {
+			$schema['properties'] = array_merge( $schema['properties'], (array) hp\get_array_value( $custom_schema, 'properties' ) );
+			$schema['required']   = array_merge( $schema['required'], (array) hp\get_array_value( $custom_schema, 'required' ) );
+		}
 
 		// Add URL parameters.
 		foreach ( hivepress()->router->get_url_params( $route_name, true ) as $param => $pattern ) {
@@ -77,13 +128,7 @@ final class MCP extends Component {
 			$schema['required'][] = $param;
 		}
 
-		// Add custom parameters.
-		$custom_schema = hp\get_array_value( $args, 'input_schema' );
-
-		if ( $custom_schema ) {
-			$schema['properties'] = array_merge( (array) hp\get_array_value( $custom_schema, 'properties' ), $schema['properties'] );
-			$schema['required']   = array_values( array_unique( array_merge( $schema['required'], (array) hp\get_array_value( $custom_schema, 'required' ) ) ) );
-		}
+		$schema['required'] = array_values( array_unique( $schema['required'] ) );
 
 		// Remove empty values.
 		$schema = array_filter( $schema );
@@ -187,7 +232,7 @@ final class MCP extends Component {
 					'label'               => wp_specialchars_decode( hp\get_array_value( $args, 'label' ), ENT_QUOTES ),
 					'description'         => wp_specialchars_decode( hp\get_array_value( $args, 'description' ), ENT_QUOTES ),
 					'category'            => 'hivepress',
-					'input_schema'        => $this->get_input_schema( $route_name, $args ),
+					'input_schema'        => $this->get_input_schema( $route_name, $args, $method ),
 
 					'permission_callback' => function () {
 						return current_user_can( 'edit_others_posts' );
