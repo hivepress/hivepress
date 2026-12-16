@@ -61,20 +61,25 @@ final class MCP extends Component {
 			'required'   => [],
 		];
 
-		// Get form.
-		$form = null;
+		foreach ( (array) hp\get_array_value( $args, 'input_form' ) as $form_name ) {
 
-		if ( hp\get_array_value( $args, 'input_form' ) ) {
-			$form = hp\create_class_instance( '\HivePress\Forms\\' . $args['input_form'] );
-		}
+			// Get form.
+			$form = hp\create_class_instance( '\HivePress\Forms\\' . $form_name );
 
-		if ( $form ) {
+			if ( ! $form ) {
+				continue;
+			}
+
+			// Get category attributes.
+			// @todo remove when forms without a category contain only general fields.
+			$model      = $form::get_meta( 'model' );
+			$attributes = array_diff_key( hivepress()->attribute->get_attributes( $model ), hivepress()->attribute->get_attributes( $model, [] ) );
 
 			// Add form fields.
 			foreach ( $form->get_fields() as $field ) {
 				$field_schema = $field->get_schema();
 
-				if ( ! $field_schema || $field->is_disabled() ) {
+				if ( ! $field_schema || $field->is_disabled() || 'hidden' === $field->get_display_type() || isset( $attributes[ $field->get_name() ] ) || isset( $schema['properties'][ $field->get_name() ] ) ) {
 					continue;
 				}
 
@@ -83,20 +88,24 @@ final class MCP extends Component {
 					$field_schema,
 					array_filter(
 						[
-							'title'       => wp_specialchars_decode( $field->get_label(), ENT_QUOTES ),
-							'description' => wp_specialchars_decode( wp_strip_all_tags( $field->get_description() ), ENT_QUOTES ),
+							'title'       => wp_specialchars_decode( $field->get_label( $field->get_arg( 'placeholder' ) ), ENT_QUOTES ),
+							'description' => wp_specialchars_decode( wp_strip_all_tags( trim( $field->get_description() . ' ' . hp\get_array_value( $field_schema, 'description' ) ) ), ENT_QUOTES ),
 						]
 					)
 				);
 
 				if ( $field->is_required() ) {
-					if ( 'PATCH' !== $method ) {
+					if ( ! in_array( $method, [ 'GET', 'PATCH' ], true ) ) {
 						$schema['required'][] = $field->get_name();
 					}
 				} else {
 
 					// Allow empty value.
 					$field_schema['type'] = array_merge( (array) $field_schema['type'], [ 'null' ] );
+
+					if ( isset( $field_schema['enum'] ) ) {
+						$field_schema['enum'][] = null;
+					}
 				}
 
 				$schema['properties'][ $field->get_name() ] = $field_schema;
@@ -246,6 +255,7 @@ final class MCP extends Component {
 						'annotations' => [
 							'readonly'    => 'GET' === $method,
 							'destructive' => 'DELETE' === $method,
+							'idempotent'  => 'POST' !== $method,
 						],
 
 						'mcp'         => [
