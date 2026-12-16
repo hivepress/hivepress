@@ -1553,7 +1553,7 @@ final class Attribute extends Component {
 		}
 
 		// Get category ID.
-		$category_id = $this->get_category_id( $model );
+		$category_id = $this->get_category_id( $model, true );
 
 		// Set query arguments.
 		$query_args = [
