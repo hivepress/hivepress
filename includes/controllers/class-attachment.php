@@ -51,16 +51,28 @@ final class Attachment extends Controller {
 					 * @OA\Post(
 					 *     path="/attachments",
 					 *     summary="Upload an attachment",
+					 *     description="Uploads a file and attaches it to a field of an entry, such as listing images or a profile image. The file is sent as multipart form data, while administrators and editors can also provide the file URL instead. Users can upload files to their own entries that they can still edit, while administrators and editors can upload files to any entry. The allowed file formats, size and number of files depend on the field, and uploading to a single-file field replaces the current file.",
 					 *     tags={"Attachments"},
 					 *     @OA\RequestBody(
 					 *       @OA\JsonContent(
-					 *         @OA\Property(property="parent", type="integer", description="Parent object ID."),
-					 *         @OA\Property(property="parent_model", type="string", description="Parent model name (e.g. `user`)."),
-					 *         @OA\Property(property="parent_field", type="string", description="Parent model field (e.g. `image`)."),
-					 *         @OA\Property(property="file", type="string", format="file", description="File contents."),
+					 *         @OA\Property(property="parent", type="integer", description="Entry ID."),
+					 *         @OA\Property(property="parent_model", type="string", description="Entry type (e.g. `listing` or `user`)."),
+					 *         @OA\Property(property="parent_field", type="string", description="Entry field name (e.g. `images` or `image`)."),
+					 *         @OA\Property(property="file", type="string", format="binary", description="File contents."),
+					 *         @OA\Property(property="url", type="string", format="uri", description="File URL, available only to administrators and editors."),
 					 *       ),
 					 *     ),
-					 *     @OA\Response(response="201", description="")
+					 *     @OA\Response(
+					 *       response="201",
+					 *       description="Attachment uploaded.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="Attachment ID.")
+					 *         )
+					 *       )
+					 *     )
 					 * )
 					 */
 					'attachment_upload_action' => [
@@ -69,6 +81,35 @@ final class Attachment extends Controller {
 						'action'   => [ $this, 'upload_attachment' ],
 						'throttle' => 50,
 						'rest'     => true,
+
+						'mcp'      => [
+							'label'        => hivepress()->translator->get_string( 'upload_attachment' ),
+							'description'  => __( 'Uploads a file from the URL and attaches it to the entry field.', 'hivepress' ),
+
+							'input_schema' => [
+								'properties' => [
+									'parent'       => [
+										'type'    => 'integer',
+										'minimum' => 1,
+									],
+
+									'parent_model' => [
+										'type' => 'string',
+									],
+
+									'parent_field' => [
+										'type' => 'string',
+									],
+
+									'url'          => [
+										'type'   => 'string',
+										'format' => 'uri',
+									],
+								],
+
+								'required'   => [ 'parent', 'parent_model', 'parent_field', 'url' ],
+							],
+						],
 					],
 
 					/**
@@ -173,23 +214,64 @@ final class Attachment extends Controller {
 			return hp\rest_error( 403, sprintf( esc_html__( 'Only up to %s files can be uploaded.', 'hivepress' ), number_format_i18n( $parent_field->get_max_files() ) ) );
 		}
 
-		// Check file.
-		if ( ! isset( $_FILES['file'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- REST API request; WordPress requires a valid REST nonce for cookie authentication, otherwise the user is not logged in.
+		// Get file.
+		$file = null;
+
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+
+		if ( isset( $_FILES['file'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- REST API request; WordPress requires a valid REST nonce for cookie authentication, otherwise the user is not logged in.
+			if ( ! is_string( hp\get_array_value( $_FILES['file'], 'tmp_name' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- REST API request with WordPress REST nonce check; only the value type is checked.
+				return hp\rest_error( 400 );
+			}
+
+			$file = $_FILES['file']; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- REST API request with WordPress REST nonce check; the file type is validated by wp_check_filetype_and_ext() in is_valid_file() and by media_handle_upload().
+		} elseif ( current_user_can( 'edit_others_posts' ) && is_string( $request->get_param( 'url' ) ) ) {
+
+			// Download file.
+			$file_path = download_url( $request->get_param( 'url' ), 30 );
+
+			if ( is_wp_error( $file_path ) ) {
+				return hp\rest_error( 400, $file_path->get_error_messages() );
+			}
+
+			$file = [
+				'name'     => sanitize_file_name( wp_basename( rawurldecode( (string) wp_parse_url( $request->get_param( 'url' ), PHP_URL_PATH ) ) ) ),
+				'tmp_name' => $file_path,
+				'size'     => filesize( $file_path ),
+			];
+
+			if ( ! $file['name'] ) {
+				wp_delete_file( $file_path );
+
+				return hp\rest_error( 400 );
+			}
+		}
+
+		if ( ! $file ) {
 			return hp\rest_error( 400 );
 		}
 
-		// Check file format.
-		if ( $parent_field->get_formats() && ! hivepress()->attachment->is_valid_file( $_FILES['file']['tmp_name'], $_FILES['file']['name'], $parent_field->get_formats() ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- REST API request with WordPress REST nonce check; the file type is validated by wp_check_filetype_and_ext() in is_valid_file() and by media_handle_upload().
+		// Check file.
+		$error = null;
+
+		if ( $parent_field->get_formats() && ! hivepress()->attachment->is_valid_file( $file['tmp_name'], $file['name'], $parent_field->get_formats() ) ) {
 
 			/* translators: %s: file extensions. */
-			return hp\rest_error( 400, sprintf( esc_html__( 'Only %s files are allowed.', 'hivepress' ), strtoupper( implode( ', ', $parent_field->get_formats() ) ) ) );
-		}
-
-		// Check file size.
-		if ( $_FILES['file']['size'] > $parent_field->get_max_size() ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- REST API request with WordPress REST nonce check; the file array is set by PHP for every upload.
+			$error = sprintf( esc_html__( 'Only %s files are allowed.', 'hivepress' ), strtoupper( implode( ', ', $parent_field->get_formats() ) ) );
+		} elseif ( $file['size'] > $parent_field->get_max_size() ) {
 
 			/* translators: %s: file size. */
-			return hp\rest_error( 400, sprintf( esc_html__( 'The file size must not exceed %s.', 'hivepress' ), size_format( $parent_field->get_max_size() ) ) );
+			$error = sprintf( esc_html__( 'The file size must not exceed %s.', 'hivepress' ), size_format( $parent_field->get_max_size() ) );
+		}
+
+		if ( $error ) {
+			if ( ! isset( $_FILES['file'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- REST API request with WordPress REST nonce check.
+				wp_delete_file( $file['tmp_name'] );
+			}
+
+			return hp\rest_error( 400, $error );
 		}
 
 		// Get file callback.
@@ -222,20 +304,30 @@ final class Attachment extends Controller {
 			$parent_id = $parent->get_id();
 		}
 
-		// Upload attachment.
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
+		// Get upload overrides.
+		$overrides = [
+			'test_form'                => false,
+			'unique_filename_callback' => $file_callback,
+		];
 
-		$attachment_id = media_handle_upload(
-			'file',
-			$parent_id,
-			[],
-			[
-				'test_form'                => false,
-				'unique_filename_callback' => $file_callback,
-			]
-		);
+		// Upload attachment.
+		if ( isset( $_FILES['file'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- REST API request with WordPress REST nonce check.
+			$attachment_id = media_handle_upload( 'file', $parent_id, [], $overrides );
+		} else {
+			$overrides_callback = function ( $args ) use ( $overrides ) {
+				return array_merge( (array) $args, $overrides );
+			};
+
+			add_filter( 'wp_handle_sideload_overrides', $overrides_callback );
+
+			$attachment_id = media_handle_sideload( $file, $parent_id );
+
+			remove_filter( 'wp_handle_sideload_overrides', $overrides_callback );
+
+			if ( is_wp_error( $attachment_id ) ) {
+				wp_delete_file( $file['tmp_name'] );
+			}
+		}
 
 		if ( is_wp_error( $attachment_id ) ) {
 			return hp\rest_error( 400, $attachment_id->get_error_messages() );
