@@ -110,7 +110,7 @@ final class Cache extends Component {
 	public function get_cache( $key, $group = null ) {
 
 		// Check status.
-		if ( ! $this->is_enabled() ) {
+		if ( ! is_null( $group ) && ! $this->is_enabled() ) {
 			return;
 		}
 
@@ -138,7 +138,7 @@ final class Cache extends Component {
 		$cache = null;
 
 		// Check status.
-		if ( ! $this->is_enabled() ) {
+		if ( ! is_null( $group ) && ! $this->is_enabled() ) {
 			return;
 		}
 
@@ -183,7 +183,7 @@ final class Cache extends Component {
 	public function set_cache( $key, $group, $value, $expiration = 0 ) {
 
 		// Check status.
-		if ( ! $this->is_enabled() ) {
+		if ( ! is_null( $group ) && ! $this->is_enabled() ) {
 			return;
 		}
 
@@ -215,7 +215,7 @@ final class Cache extends Component {
 	protected function set_meta_cache( $type, $id, $key, $group, $value, $expiration = DAY_IN_SECONDS ) {
 
 		// Check status.
-		if ( ! $this->is_enabled() ) {
+		if ( ! is_null( $group ) && ! $this->is_enabled() ) {
 			return;
 		}
 
@@ -246,7 +246,7 @@ final class Cache extends Component {
 	public function delete_cache( $key, $group = null ) {
 
 		// Check status.
-		if ( ! $this->is_enabled() ) {
+		if ( ! is_null( $group ) && ! $this->is_enabled() ) {
 			return;
 		}
 
@@ -272,7 +272,7 @@ final class Cache extends Component {
 	protected function delete_meta_cache( $type, $id, $key, $group = null ) {
 
 		// Check status.
-		if ( ! $this->is_enabled() ) {
+		if ( ! is_null( $group ) && ! $this->is_enabled() ) {
 			return;
 		}
 
