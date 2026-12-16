@@ -54,6 +54,27 @@ class Timestamp extends Date {
 	}
 
 	/**
+	 * Gets JSON schema.
+	 *
+	 * @return array|null
+	 */
+	public function get_schema() {
+		$schema = [
+			'type'    => 'integer',
+			'minimum' => 0,
+		];
+
+		if ( $this->multiple ) {
+			$schema = [
+				'type'  => 'array',
+				'items' => $schema,
+			];
+		}
+
+		return $schema;
+	}
+
+	/**
 	 * Sanitizes field value.
 	 */
 	protected function sanitize() {

@@ -110,6 +110,21 @@ class Checkbox extends Field {
 	}
 
 	/**
+	 * Gets JSON schema.
+	 *
+	 * @return array|null
+	 */
+	public function get_schema() {
+		if ( ! is_bool( $this->check_value ) ) {
+			return null;
+		}
+
+		return [
+			'type' => 'boolean',
+		];
+	}
+
+	/**
 	 * Normalizes field value.
 	 */
 	protected function normalize() {
