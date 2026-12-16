@@ -355,6 +355,23 @@ class Select extends Field {
 			'type' => [ 'integer', 'string' ],
 		];
 
+		// Get options.
+		$options = [];
+
+		if ( ! $this->source ) {
+			foreach ( $this->options as $value => $option ) {
+				if ( '' !== $value && ! hp\get_array_value( $option, 'disabled' ) ) {
+					$options[ $value ] = $value . ': ' . ( is_array( $option ) ? hp\get_array_value( $option, 'label' ) : $option );
+				}
+			}
+		}
+
+		if ( count( $options ) > 100 ) {
+			$options = array_merge( array_slice( $options, 0, 100 ), [ '...' ] );
+		} elseif ( $options ) {
+			$schema['enum'] = array_keys( $options );
+		}
+
 		if ( $this->multiple ) {
 			$schema = array_filter(
 				[
@@ -364,6 +381,10 @@ class Select extends Field {
 					'uniqueItems' => true,
 				]
 			);
+		}
+
+		if ( $options ) {
+			$schema['description'] = implode( '; ', $options );
 		}
 
 		return $schema;
