@@ -93,9 +93,10 @@ final class Attachment extends Controller {
 					 * @OA\Delete(
 					 *     path="/attachments/{attachment_id}",
 					 *     summary="Delete an attachment",
+					 *     description="Permanently deletes an attachment. Users can delete attachments of their own entries that they can still edit, such as draft or published ones, while administrators and editors can delete any attachment. The only file of a required single-file field can't be deleted, upload a new file to replace it instead.",
 					 *     tags={"Attachments"},
 					 *     @OA\Parameter(ref="#/components/parameters/attachment_id"),
-					 *     @OA\Response(response="204", description="")
+					 *     @OA\Response(response="204", description="Attachment deleted.")
 					 * )
 					 */
 					'attachment_delete_action' => [
@@ -104,6 +105,11 @@ final class Attachment extends Controller {
 						'action'   => [ $this, 'delete_attachment' ],
 						'throttle' => 50,
 						'rest'     => true,
+
+						'mcp'      => [
+							'label'       => hivepress()->translator->get_string( 'delete_attachment' ),
+							'description' => hivepress()->translator->get_string( 'deletes_entry_permanently' ),
+						],
 					],
 				],
 			],
@@ -359,7 +365,7 @@ final class Attachment extends Controller {
 		$parent = $attachment->get_parent();
 
 		if ( empty( $parent ) ) {
-			return hp\rest_error( 400 );
+			return hp\rest_error( 404 );
 		}
 
 		// Check permissions.
@@ -371,12 +377,12 @@ final class Attachment extends Controller {
 		$parent_field = hp\get_array_value( $parent->_get_fields(), $attachment->get_parent_field() );
 
 		if ( empty( $parent_field ) || $parent_field::get_meta( 'name' ) !== 'attachment_upload' ) {
-			return hp\rest_error( 400 );
+			return hp\rest_error( 404 );
 		}
 
 		// Check requirements.
 		if ( $parent_field->is_required() && ! $parent_field->is_multiple() ) {
-			return hp\rest_error( 403 );
+			return hp\rest_error( 403, sprintf( hivepress()->translator->get_string( 'field_is_required' ), $parent_field->get_label( true ) ) );
 		}
 
 		// Delete attachment.
