@@ -346,6 +346,30 @@ class Select extends Field {
 	}
 
 	/**
+	 * Gets JSON schema.
+	 *
+	 * @return array|null
+	 */
+	public function get_schema() {
+		$schema = [
+			'type' => [ 'integer', 'string' ],
+		];
+
+		if ( $this->multiple ) {
+			$schema = array_filter(
+				[
+					'type'        => 'array',
+					'items'       => $schema,
+					'maxItems'    => absint( $this->max_values ),
+					'uniqueItems' => true,
+				]
+			);
+		}
+
+		return $schema;
+	}
+
+	/**
 	 * Normalizes field value.
 	 */
 	protected function normalize() {
