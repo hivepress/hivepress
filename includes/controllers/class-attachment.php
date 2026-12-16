@@ -54,8 +54,10 @@ final class Attachment extends Controller {
 					*           property="data",
 					*           type="object",
 					*           @OA\Property(property="id", type="integer", description="Attachment ID."),
+					*           @OA\Property(property="title", type="string", description="File title."),
+					*           @OA\Property(property="alt_text", type="string", description="Alternative text of the image."),
 					*           @OA\Property(property="mime_type", type="string", description="File type."),
-					*           @OA\Property(property="sort_order", type="integer", description="Position among the field files."),
+					*           @OA\Property(property="sort_order", type="integer", description="Sort order."),
 					*           @OA\Property(property="parent_model", type="string", description="Entry type."),
 					*           @OA\Property(property="parent_field", type="string", description="Entry field name."),
 					*           @OA\Property(property="parent", type="integer", description="Entry ID."),
@@ -148,10 +150,27 @@ final class Attachment extends Controller {
 					 * @OA\Post(
 					 *     path="/attachments/{attachment_id}",
 					 *     summary="Update an attachment",
+					 *     description="Updates only the provided attachment fields, while other fields keep their values. Users can update only the `sort_order` field of attachments of their own entries that they can still edit, while administrators and editors can update any attachment and also its `title` and `alt_text` fields.",
 					 *     tags={"Attachments"},
 					 *     @OA\Parameter(ref="#/components/parameters/attachment_id"),
-					 *     @OA\RequestBody(@OA\JsonContent(ref="#/components/schemas/Attachment")),
-					 *     @OA\Response(response="200", description="")
+					 *     @OA\RequestBody(
+					 *       @OA\JsonContent(
+					 *         @OA\Property(property="sort_order", type="integer", minimum=0, description="Sort order, starting from 0."),
+					 *         @OA\Property(property="title", type="string", description="File title, available only to administrators and editors."),
+					 *         @OA\Property(property="alt_text", type="string", description="Alternative text of the image, available only to administrators and editors."),
+					 *       ),
+					 *     ),
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="Attachment updated.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="Attachment ID.")
+					 *         )
+					 *       )
+					 *     )
 					 * )
 					 */
 					'attachment_update_action' => [
@@ -160,6 +179,30 @@ final class Attachment extends Controller {
 						'action'   => [ $this, 'update_attachment' ],
 						'throttle' => 100,
 						'rest'     => true,
+
+						'mcp'      => [
+							'label'        => hivepress()->translator->get_string( 'update_attachment' ),
+							'description'  => hivepress()->translator->get_string( 'updates_provided_fields' ),
+
+							'input_schema' => [
+								'properties' => [
+									'sort_order' => [
+										'type'    => 'integer',
+										'minimum' => 0,
+									],
+
+									'title'      => [
+										'type'      => 'string',
+										'maxLength' => 256,
+									],
+
+									'alt_text'   => [
+										'type'      => 'string',
+										'maxLength' => 256,
+									],
+								],
+							],
+						],
 					],
 
 					/**
@@ -435,7 +478,7 @@ final class Attachment extends Controller {
 			]
 		);
 
-		if ( ! $attachment->save() ) {
+		if ( ! $attachment->save( [ 'sort_order', 'parent_model', 'parent_field', 'parent' ] ) ) {
 			return hp\rest_error( 400, $attachment->_get_errors() );
 		}
 
@@ -511,10 +554,18 @@ final class Attachment extends Controller {
 			return hp\rest_error( 404 );
 		}
 
-		// Update attachment.
-		$attachment->set_sort_order( $request->get_param( 'sort_order' ) );
+		// Get values.
+		$values = array_intersect_key(
+			$request->get_params(),
+			array_flip( current_user_can( 'edit_others_posts' ) ? [ 'sort_order', 'title', 'alt_text' ] : [ 'sort_order' ] )
+		);
 
-		if ( ! $attachment->save() ) {
+		if ( ! $values ) {
+			return hp\rest_error( 400 );
+		}
+
+		// Update attachment.
+		if ( ! $attachment->fill( $values )->save( array_keys( $values ) ) ) {
 			return hp\rest_error( 400, $attachment->_get_errors() );
 		}
 
