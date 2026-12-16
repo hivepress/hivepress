@@ -427,21 +427,16 @@ var hivepress = {
 						delay: 250,
 						cache: true,
 						data: function (params) {
-							var data = {
+							return {
 								's': params.term,
 								'search': params.term,
 								'parent_value': field.data('parent-value'),
 								'_page': params.page,
+								'_wpnonce': hivepressCoreData.apiNonce,
 
 								// @deprecated since core version 1.8.5.
 								'context': 'list',
 							};
-
-							if ($('body').hasClass('logged-in') || $('body').hasClass('wp-admin')) {
-								data['_wpnonce'] = hivepressCoreData.apiNonce;
-							}
-
-							return data;
 						},
 						processResults: function (response) {
 							var results = [],
