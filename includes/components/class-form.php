@@ -179,7 +179,7 @@ final class Form extends Component {
 			// Get cached options.
 			$options = null;
 
-			if ( $is_default ) {
+			if ( $is_default && ! $value ) {
 				$options = hivepress()->cache->get_cache( array_merge( $args, [ 'fields' => 'titles' ] ), $cache_group );
 			}
 
@@ -187,7 +187,7 @@ final class Form extends Component {
 				$options = wp_list_pluck( get_posts( $args ), 'post_title', 'ID' );
 
 				// Cache options.
-				if ( $is_default && count( $options ) <= 1000 ) {
+				if ( $is_default && ! $value && count( $options ) <= 1000 ) {
 					hivepress()->cache->set_cache( array_merge( $args, [ 'fields' => 'titles' ] ), $cache_group, $options );
 				}
 			}
@@ -233,7 +233,7 @@ final class Form extends Component {
 			// Get cached options.
 			$options = null;
 
-			if ( $is_default ) {
+			if ( $is_default && ! $value ) {
 				$options = hivepress()->cache->get_cache( $args, $cache_group );
 			}
 
@@ -309,7 +309,7 @@ final class Form extends Component {
 				}
 
 				// Cache options.
-				if ( $is_default && count( $options ) <= 1000 ) {
+				if ( $is_default && ! $value && count( $options ) <= 1000 ) {
 					hivepress()->cache->set_cache( $args, $cache_group, $options );
 				}
 			}
