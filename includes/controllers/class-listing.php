@@ -82,11 +82,38 @@ final class Listing extends Controller {
 					*     required=true,
 					*     @OA\Schema(type="integer"),
 					* ),
+					* @OA\Get(
+					*     path="/listings/{listing_id}",
+					*     summary="Get a listing",
+					*     description="Gets a listing with any status, except for listings in the trash. Available only to users with the administrator or editor role.",
+					*     tags={"Listings"},
+					*     @OA\Parameter(ref="#/components/parameters/listing_id"),
+					*     @OA\Response(
+					*       response="200",
+					*       description="Listing details.",
+					*       @OA\JsonContent(
+					*         @OA\Property(
+					*           property="data",
+					*           allOf={
+					*             @OA\Schema(@OA\Property(property="id", type="integer", description="Listing ID.")),
+					*             @OA\Schema(ref="#/components/schemas/Listing")
+					*           }
+					*         )
+					*       )
+					*     )
+					* )
 					*/
 					'listing_resource'             => [
-						'base' => 'listings_resource',
-						'path' => '/(?P<listing_id>\d+)',
-						'rest' => true,
+						'base'   => 'listings_resource',
+						'path'   => '/(?P<listing_id>\d+)',
+						'method' => 'GET',
+						'action' => [ $this, 'get_listing' ],
+						'rest'   => true,
+
+						'mcp'    => [
+							'label'       => hivepress()->translator->get_string( 'view_listing' ),
+							'description' => hivepress()->translator->get_string( 'returns_entry_details' ),
+						],
 					],
 
 					/**
@@ -395,6 +422,37 @@ final class Listing extends Controller {
 				'total'       => $total,
 				'total_pages' => (int) ceil( $total / $per_page ),
 			]
+		);
+	}
+
+	/**
+	 * Gets listing.
+	 *
+	 * @param WP_REST_Request $request API request.
+	 * @return WP_Rest_Response
+	 */
+	public function get_listing( $request ) {
+
+		// Check authentication.
+		if ( ! is_user_logged_in() ) {
+			return hp\rest_error( 401 );
+		}
+
+		// Check permissions.
+		if ( ! current_user_can( 'edit_others_posts' ) ) {
+			return hp\rest_error( 403 );
+		}
+
+		// Get listing.
+		$listing = Models\Listing::query()->get_by_id( $request->get_param( 'listing_id' ) );
+
+		if ( empty( $listing ) || $listing->get_status() === 'trash' ) {
+			return hp\rest_error( 404 );
+		}
+
+		return hp\rest_response(
+			200,
+			array_merge( [ 'id' => $listing->get_id() ], $listing->serialize() )
 		);
 	}
 
