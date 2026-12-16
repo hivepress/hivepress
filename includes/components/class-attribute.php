@@ -864,7 +864,10 @@ final class Attribute extends Component {
 						foreach ( $field_contexts as $field_context ) {
 							$source_url = hp\get_array_value( $attributes[ $attribute_name ][ $field_context . '_field' ], 'source' );
 
-							if ( false === $source_url ) {
+							// Get field settings.
+							$field_settings = hp\call_class_method( '\HivePress\Fields\\' . hp\get_array_value( hp\get_array_value( $attributes[ $attribute_name ], $field_context . '_field' ), 'type' ), 'get_meta', [ 'settings' ] );
+
+							if ( false === $source_url || ( is_array( $field_settings ) && ! isset( $field_settings['source'] ) ) ) {
 								unset( $attributes[ $attribute_name ][ $field_context . '_field' ]['source'] );
 							} else {
 								$attributes[ $attribute_name ][ $field_context . '_field' ]['source'] = hivepress()->router->get_url(
