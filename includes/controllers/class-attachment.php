@@ -360,8 +360,7 @@ final class Attachment extends Controller {
 
 		// Check attachment limit.
 		if ( $parent_field->is_multiple() && $attachments->count() >= $parent_field->get_max_files() ) {
-			/* translators: %s: files number. */
-			return hp\rest_error( 403, sprintf( esc_html__( 'Only up to %s files can be uploaded.', 'hivepress' ), number_format_i18n( $parent_field->get_max_files() ) ) );
+			return hp\rest_error( 403, sprintf( hivepress()->translator->get_string( 'only_up_to_n_files_can_be_uploaded' ), number_format_i18n( $parent_field->get_max_files() ) ) );
 		}
 
 		// Get file.
@@ -377,51 +376,25 @@ final class Attachment extends Controller {
 			}
 
 			$file = $_FILES['file']; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- REST API request with WordPress REST nonce check; the file type is validated by wp_check_filetype_and_ext() in is_valid_file() and by media_handle_upload().
+
+			// Check file.
+			$error = hivepress()->attachment->get_file_error( $file, $parent_field );
+
+			if ( $error ) {
+				return hp\rest_error( 400, $error );
+			}
 		} elseif ( current_user_can( 'manage_options' ) && is_string( $request->get_param( 'url' ) ) ) {
 
 			// Download file.
-			$file_path = download_url( $request->get_param( 'url' ), 30 );
+			$file = hivepress()->attachment->download_file( $request->get_param( 'url' ), $parent_field );
 
-			if ( is_wp_error( $file_path ) ) {
-				return hp\rest_error( 400, $file_path->get_error_messages() );
-			}
-
-			$file = [
-				'name'     => sanitize_file_name( wp_basename( rawurldecode( (string) wp_parse_url( $request->get_param( 'url' ), PHP_URL_PATH ) ) ) ),
-				'tmp_name' => $file_path,
-				'size'     => filesize( $file_path ),
-			];
-
-			if ( ! $file['name'] ) {
-				wp_delete_file( $file_path );
-
-				return hp\rest_error( 400 );
+			if ( is_wp_error( $file ) ) {
+				return hp\rest_error( 400, $file->get_error_messages() );
 			}
 		}
 
 		if ( ! $file ) {
 			return hp\rest_error( 400 );
-		}
-
-		// Check file.
-		$error = null;
-
-		if ( $parent_field->get_formats() && ! hivepress()->attachment->is_valid_file( $file['tmp_name'], $file['name'], $parent_field->get_formats() ) ) {
-
-			/* translators: %s: file extensions. */
-			$error = sprintf( esc_html__( 'Only %s files are allowed.', 'hivepress' ), strtoupper( implode( ', ', $parent_field->get_formats() ) ) );
-		} elseif ( $file['size'] > $parent_field->get_max_size() ) {
-
-			/* translators: %s: file size. */
-			$error = sprintf( esc_html__( 'The file size must not exceed %s.', 'hivepress' ), size_format( $parent_field->get_max_size() ) );
-		}
-
-		if ( $error ) {
-			if ( ! isset( $_FILES['file'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- REST API request with WordPress REST nonce check.
-				wp_delete_file( $file['tmp_name'] );
-			}
-
-			return hp\rest_error( 400, $error );
 		}
 
 		// Get file callback.
@@ -464,15 +437,7 @@ final class Attachment extends Controller {
 		if ( isset( $_FILES['file'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- REST API request with WordPress REST nonce check.
 			$attachment_id = media_handle_upload( 'file', $parent_id, [], $overrides );
 		} else {
-			$overrides_callback = function ( $args ) use ( $overrides ) {
-				return array_merge( (array) $args, $overrides );
-			};
-
-			add_filter( 'wp_handle_sideload_overrides', $overrides_callback );
-
 			$attachment_id = media_handle_sideload( $file, $parent_id );
-
-			remove_filter( 'wp_handle_sideload_overrides', $overrides_callback );
 
 			if ( is_wp_error( $attachment_id ) ) {
 				wp_delete_file( $file['tmp_name'] );

@@ -86,6 +86,66 @@ final class Attachment extends Component {
 	}
 
 	/**
+	 * Gets the file error for the attachment field.
+	 *
+	 * @param array  $file File details.
+	 * @param object $field Field object.
+	 * @return string|null
+	 */
+	public function get_file_error( $file, $field ) {
+		if ( $field->get_formats() && ! $this->is_valid_file( $file['tmp_name'], $file['name'], $field->get_formats() ) ) {
+			return sprintf( hivepress()->translator->get_string( 'only_n_files_are_allowed' ), strtoupper( implode( ', ', $field->get_formats() ) ) );
+		} elseif ( $file['size'] > $field->get_max_size() ) {
+			return sprintf( hivepress()->translator->get_string( 'file_size_must_not_exceed_n' ), size_format( $field->get_max_size() ) );
+		}
+
+		return null;
+	}
+
+	/**
+	 * Downloads a file for the attachment field.
+	 *
+	 * @param string $url File URL.
+	 * @param object $field Field object.
+	 * @return array|WP_Error
+	 */
+	public function download_file( $url, $field ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+
+		// Download file.
+		$path = download_url( $url, 30 );
+
+		if ( is_wp_error( $path ) ) {
+			return $path;
+		}
+
+		// Get file.
+		$file = [
+			'name'     => sanitize_file_name( wp_basename( rawurldecode( (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) ),
+			'tmp_name' => $path,
+			'size'     => filesize( $path ),
+		];
+
+		// Check file.
+		$error = $file['name'] ? $this->get_file_error( $file, $field ) : esc_html__( 'Invalid file name.', 'hivepress' );
+
+		if ( $error ) {
+			wp_delete_file( $path );
+
+			return new \WP_Error( 'invalid_file', $error );
+		}
+
+		// Generate file name.
+		if ( $field->is_protected() ) {
+			$ext = pathinfo( $file['name'], PATHINFO_EXTENSION );
+
+			$file['name'] = apply_filters( 'hivepress/v1/models/attachment/filename', $file['name'], $ext ? '.' . $ext : '', wp_upload_dir()['path'] );
+		}
+
+		return $file;
+	}
+
+	/**
 	 * Gets allowed parent statuses.
 	 *
 	 * @return array
