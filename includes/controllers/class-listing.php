@@ -199,8 +199,28 @@ final class Listing extends Controller {
 					 *     tags={"Listings"},
 					 *     @OA\Parameter(ref="#/components/parameters/listing_id"),
 					 *     @OA\RequestBody(@OA\JsonContent(ref="#/components/schemas/Listing")),
-					 *     @OA\Response(response="200", description="Listing updated."),
-					 *     @OA\Response(response="202", description="Listing updated and set to pending.")
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="Listing updated.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="Listing ID.")
+					 *         )
+					 *       )
+					 *     ),
+					 *     @OA\Response(
+					 *       response="202",
+					 *       description="Listing updated and set to pending.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="Listing ID.")
+					 *         )
+					 *       )
+					 *     )
 					 * )
 					 */
 					'listing_update_action'        => [
@@ -219,8 +239,28 @@ final class Listing extends Controller {
 					 *     tags={"Listings"},
 					 *     @OA\Parameter(ref="#/components/parameters/listing_id"),
 					 *     @OA\RequestBody(@OA\JsonContent(ref="#/components/schemas/Listing")),
-					 *     @OA\Response(response="200", description="Listing updated."),
-					 *     @OA\Response(response="202", description="Listing updated and set to pending.")
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="Listing updated.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="Listing ID.")
+					 *         )
+					 *       )
+					 *     ),
+					 *     @OA\Response(
+					 *       response="202",
+					 *       description="Listing updated and set to pending.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="Listing ID.")
+					 *         )
+					 *       )
+					 *     )
 					 * )
 					 */
 					'listing_patch_action'         => [
@@ -250,10 +290,20 @@ final class Listing extends Controller {
 					 * @OA\Post(
 					 *     path="/listings/{listing_id}/hide",
 					 *     summary="Hide a listing",
-					 *     description="Each new request hides or unhides a listing.",
+					 *     description="Toggles the listing status between `publish` and `draft`, so it's hidden from or shown on the site again. Available only to the listing owner, for draft or published listings. Expired listings can't be published again this way.",
 					 *     tags={"Listings"},
 					 *     @OA\Parameter(ref="#/components/parameters/listing_id"),
-					 *     @OA\Response(response="200", description="")
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="Listing status changed.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="Listing ID.")
+					 *         )
+					 *       )
+					 *     )
 					 * )
 					 */
 					'listing_hide_action'          => [
@@ -269,15 +319,26 @@ final class Listing extends Controller {
 					 * @OA\Post(
 					 *     path="/listings/{listing_id}/report",
 					 *     summary="Report a listing",
-					 *     description="Sends an email to the site administrator.",
+					 *     description="Reports a published listing to the site administrator by email. Available to logged-in users, if listing reporting is enabled in the settings.",
 					 *     tags={"Listings"},
 					 *     @OA\Parameter(ref="#/components/parameters/listing_id"),
 					 *     @OA\RequestBody(
 					 *       @OA\JsonContent(
+					 *         required={"details"},
 					 *         @OA\Property(property="details", type="string", description="Report details.")
 					 *       ),
 					 *     ),
-					 *     @OA\Response(response="200", description="")
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="Listing reported.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="Listing ID.")
+					 *         )
+					 *       )
+					 *     )
 					 * )
 					 */
 					'listing_report_action'        => [

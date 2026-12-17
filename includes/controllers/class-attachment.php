@@ -88,13 +88,26 @@ final class Attachment extends Controller {
 					 *     description="Uploads a file and attaches it to a field of an entry, such as listing images or a profile image. The file is sent as multipart form data, while administrators can also provide the file URL instead. Users can upload files to their own entries that they can still edit, while administrators and editors can upload files to any entry. The allowed file formats, size and number of files depend on the field, and uploading to a single-file field replaces the current file.",
 					 *     tags={"Attachments"},
 					 *     @OA\RequestBody(
-					 *       @OA\JsonContent(
-					 *         @OA\Property(property="parent", type="integer", description="Entry ID."),
-					 *         @OA\Property(property="parent_model", type="string", description="Entry type (e.g. `listing` or `user`)."),
-					 *         @OA\Property(property="parent_field", type="string", description="Entry field name (e.g. `images` or `image`)."),
-					 *         @OA\Property(property="file", type="string", format="binary", description="File contents."),
-					 *         @OA\Property(property="url", type="string", format="uri", description="File URL, available only to administrators."),
+					 *       @OA\MediaType(
+					 *         mediaType="multipart/form-data",
+					 *         @OA\Schema(
+					 *           required={"parent", "parent_model", "parent_field", "file"},
+					 *           @OA\Property(property="parent", type="integer", description="Entry ID."),
+					 *           @OA\Property(property="parent_model", type="string", description="Entry type (e.g. `listing` or `user`)."),
+					 *           @OA\Property(property="parent_field", type="string", description="Entry field name (e.g. `images` or `image`)."),
+					 *           @OA\Property(property="file", type="string", format="binary", description="File contents.")
+					 *         )
 					 *       ),
+					 *       @OA\MediaType(
+					 *         mediaType="application/json",
+					 *         @OA\Schema(
+					 *           required={"parent", "parent_model", "parent_field", "url"},
+					 *           @OA\Property(property="parent", type="integer", description="Entry ID."),
+					 *           @OA\Property(property="parent_model", type="string", description="Entry type (e.g. `listing` or `user`)."),
+					 *           @OA\Property(property="parent_field", type="string", description="Entry field name (e.g. `images` or `image`)."),
+					 *           @OA\Property(property="url", type="string", format="uri", description="File URL, available only to administrators.")
+					 *         )
+					 *       )
 					 *     ),
 					 *     @OA\Response(
 					 *       response="201",
