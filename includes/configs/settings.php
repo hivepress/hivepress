@@ -507,7 +507,7 @@ return [
 					'enable_mcp'        => [
 						'label'       => esc_html__( 'AI Agents', 'hivepress' ),
 						'caption'     => esc_html__( 'Allow access via MCP', 'hivepress' ),
-						'description' => esc_html__( 'Let AI agents manage HivePress through prompts, for example to add listings or change settings.', 'hivepress' ),
+						'description' => esc_html__( 'Manage HivePress with prompts in AI agents, for example to add listings or change settings.', 'hivepress' ),
 						'type'        => 'checkbox',
 						'_order'      => 10,
 					],
