@@ -146,6 +146,26 @@ final class Attachment extends Component {
 	}
 
 	/**
+	 * Checks if the parent object is manageable.
+	 *
+	 * @param object $object Parent object.
+	 * @return bool
+	 */
+	public function is_manageable_parent( $object ) {
+		if ( $object::_get_meta( 'type' ) === 'post' ) {
+			$post_type = get_post_type_object( $object::_get_meta( 'alias' ) );
+
+			return $post_type && current_user_can( $post_type->cap->edit_others_posts ) && current_user_can( 'edit_post', $object->get_id() );
+		} elseif ( $object::_get_meta( 'type' ) === 'comment' ) {
+			return current_user_can( 'edit_comment', $object->get_id() );
+		} elseif ( $object::_get_meta( 'type' ) === 'user' ) {
+			return current_user_can( 'edit_users' ) && current_user_can( 'edit_user', $object->get_id() );
+		}
+
+		return current_user_can( 'manage_options' );
+	}
+
+	/**
 	 * Sets the attachment parent ID.
 	 *
 	 * @param array $attachment Attachment arguments.

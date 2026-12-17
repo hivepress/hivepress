@@ -274,6 +274,11 @@ final class Attachment extends Controller {
 			return hp\rest_error( 404 );
 		}
 
+		// Check permissions.
+		if ( ! hivepress()->attachment->is_manageable_parent( $parent ) ) {
+			return hp\rest_error( 403 );
+		}
+
 		// Set response.
 		$response = $attachment->serialize();
 
@@ -327,7 +332,7 @@ final class Attachment extends Controller {
 		}
 
 		// Check permissions.
-		if ( ! current_user_can( 'edit_others_posts' ) && ! hivepress()->attachment->is_editable_parent( $parent, $parent_field->get_name() ) ) {
+		if ( ! hivepress()->attachment->is_manageable_parent( $parent ) && ! hivepress()->attachment->is_editable_parent( $parent, $parent_field->get_name() ) ) {
 			return hp\rest_error( 403 );
 		}
 
@@ -543,7 +548,9 @@ final class Attachment extends Controller {
 		}
 
 		// Check permissions.
-		if ( ! current_user_can( 'edit_others_posts' ) && ! hivepress()->attachment->is_editable_parent( $parent, $attachment->get_parent_field() ) ) {
+		$manageable = hivepress()->attachment->is_manageable_parent( $parent );
+
+		if ( ! $manageable && ! hivepress()->attachment->is_editable_parent( $parent, $attachment->get_parent_field() ) ) {
 			return hp\rest_error( 403 );
 		}
 
@@ -557,7 +564,7 @@ final class Attachment extends Controller {
 		// Get values.
 		$values = array_intersect_key(
 			$request->get_params(),
-			array_flip( current_user_can( 'edit_others_posts' ) ? [ 'sort_order', 'title', 'alt_text' ] : [ 'sort_order' ] )
+			array_flip( $manageable ? [ 'sort_order', 'title', 'alt_text' ] : [ 'sort_order' ] )
 		);
 
 		if ( ! $values ) {
@@ -608,7 +615,7 @@ final class Attachment extends Controller {
 		}
 
 		// Check permissions.
-		if ( ! current_user_can( 'delete_others_posts' ) && ! hivepress()->attachment->is_editable_parent( $parent, $attachment->get_parent_field() ) ) {
+		if ( ! hivepress()->attachment->is_manageable_parent( $parent ) && ! hivepress()->attachment->is_editable_parent( $parent, $attachment->get_parent_field() ) ) {
 			return hp\rest_error( 403 );
 		}
 
