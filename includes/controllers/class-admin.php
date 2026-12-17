@@ -57,6 +57,37 @@ final class Admin extends Controller {
 						'action' => [ $this, 'deactivate_plugin' ],
 						'rest'   => true,
 					],
+
+					/**
+					 * @OA\Get(
+					 *     path="/settings",
+					 *     summary="Get settings",
+					 *     description="Gets the current values of HivePress settings, except for the integration settings. In addition to the default settings, the results also include settings added via HivePress extensions. Available only to users with the administrator role.",
+					 *     tags={"Settings"},
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="Setting values by name.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\AdditionalProperties(description="Setting value.")
+					 *         )
+					 *       )
+					 *     )
+					 * )
+					 */
+					'settings_resource'          => [
+						'path'   => '/settings',
+						'method' => 'GET',
+						'action' => [ $this, 'get_settings' ],
+						'rest'   => true,
+
+						'mcp'    => [
+							'label'       => hivepress()->translator->get_string( 'settings' ),
+							'description' => __( 'Returns the current settings.', 'hivepress' ),
+						],
+					],
 				],
 			],
 			$args
@@ -156,5 +187,41 @@ final class Admin extends Controller {
 		deactivate_plugins( HP_FILE );
 
 		return hp\rest_response( 200, [] );
+	}
+
+	/**
+	 * Gets settings.
+	 *
+	 * @param WP_REST_Request $request API request.
+	 * @return WP_Rest_Response
+	 */
+	public function get_settings( $request ) {
+
+		// Check authentication.
+		if ( ! is_user_logged_in() ) {
+			return hp\rest_error( 401 );
+		}
+
+		// Check permissions.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return hp\rest_error( 403 );
+		}
+
+		// Get settings.
+		$settings = [];
+
+		foreach ( hivepress()->get_config( 'settings' ) as $tab_name => $tab ) {
+			if ( 'integrations' === $tab_name ) {
+				continue;
+			}
+
+			foreach ( (array) hp\get_array_value( $tab, 'sections' ) as $section ) {
+				foreach ( (array) hp\get_array_value( $section, 'fields' ) as $field_name => $field ) {
+					$settings[ $field_name ] = get_option( hp\prefix( $field_name ), hp\get_array_value( $field, 'default' ) );
+				}
+			}
+		}
+
+		return hp\rest_response( 200, $settings );
 	}
 }
