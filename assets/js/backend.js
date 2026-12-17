@@ -138,5 +138,71 @@
 
 			e.preventDefault();
 		});
+
+		// MCP button
+		hivepress.getComponent('mcp-button').each(function() {
+			var button = $(this),
+				url = button.data('url'),
+				name = button.data('name'),
+				form = button.closest('form'),
+				passwordField = form.find('input[name=hp_mcp_password]'),
+				authorizationField = form.find('input[name=hp_mcp_authorization]'),
+				fields = passwordField.add(authorizationField),
+				request = function(method, requestURL, data) {
+					return $.ajax({
+						url: requestURL,
+						method: method,
+						data: data,
+						beforeSend: function(xhr) {
+							xhr.setRequestHeader('X-WP-Nonce', hivepressCoreData.apiNonce);
+						},
+					});
+				};
+
+			fields.closest('tr').hide();
+
+			fields.on('hivepress:toggle', function() {
+				if (!passwordField.val()) {
+					fields.closest('tr').hide();
+				}
+			});
+
+			form.on('submit', function() {
+				fields.prop('disabled', true);
+			});
+
+			button.on('click', function() {
+				var newItem = null;
+
+				button.prop('disabled', true);
+
+				request('POST', url, {
+					name: name,
+				}).then(function(item) {
+					newItem = item;
+
+					return request('GET', url);
+				}).then(function(items) {
+					return items.filter(function(item) {
+						return item.name === name && item.uuid !== newItem.uuid;
+					}).reduce(function(promise, item) {
+						return promise.then(function() {
+							return request('DELETE', item._links.self[0].href);
+						});
+					}, $.when());
+				}).done(function() {
+					var password = newItem.password.replace(/\s/g, '');
+
+					passwordField.val(password);
+					authorizationField.val('Basic ' + btoa(unescape(encodeURIComponent(button.data('login') + ':' + password))));
+
+					fields.closest('tr').show();
+				}).fail(function(xhr) {
+					window.alert(xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : xhr.statusText);
+				}).always(function() {
+					button.prop('disabled', false);
+				});
+			});
+		});
 	});
 })(jQuery);
