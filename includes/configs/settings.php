@@ -510,6 +510,15 @@ return [
 						'type'    => 'checkbox',
 						'_order'  => 10,
 					],
+
+					'mcp_url'    => [
+						'label'    => esc_html__( 'Server URL', 'hivepress' ),
+						'type'     => 'url',
+						'default'  => rest_url( 'mcp/mcp-adapter-default-server' ),
+						'readonly' => true,
+						'_parent'  => 'enable_mcp',
+						'_order'   => 20,
+					],
 				],
 			],
 
