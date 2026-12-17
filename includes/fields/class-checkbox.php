@@ -119,9 +119,12 @@ class Checkbox extends Field {
 			return null;
 		}
 
-		return [
-			'type' => 'boolean',
-		];
+		return array_filter(
+			[
+				'type'        => 'boolean',
+				'description' => $this->caption !== $this->label ? $this->caption : null,
+			]
+		);
 	}
 
 	/**
