@@ -165,11 +165,11 @@ final class Hook extends Component {
 			}
 
 			/**
-			 * Fires when a specific user field is updated. The dynamic part of the hook refers to the field name. For example, use the `hivepress/v1/models/user/update_image` hook to call a custom function each time the user image is changed.
+			 * Fires when a specific user field is updated. The dynamic part of the hook refers to the field name. For example, use the `hivepress/v1/models/user/update_first_name` hook to call a custom function each time the user's first name is changed.
 			 *
 			 * @hook hivepress/v1/models/user/update_{field_name}
 			 * @param {int} $user_id User ID.
-			 * @param {mixed} $value Field value.
+			 * @param {mixed} $value Field value, `null` if deleted.
 			 */
 			do_action( 'hivepress/v1/models/user/update_' . $field, $user_id, $meta_value );
 		}
@@ -213,7 +213,7 @@ final class Hook extends Component {
 			if ( $model ) {
 
 				/**
-				 * Fires when the model (e.g. `listing` or `vendor`) object is created, updated or deleted. The last part of the hook refers to the action type (`create`, `update` or `delete`). For example, use the `hivepress/v1/models/listing/update` hook to call a custom function each time a listing is updated.
+				 * Fires when the model (e.g. `listing` or `review`) object is created, updated or deleted. The last part of the hook refers to the action type (`create`, `update` or `delete`). For example, use the `hivepress/v1/models/listing/update` hook to call a custom function each time a listing is updated. When the object is deleted, the hook is fired before the deletion.
 				 *
 				 * @hook hivepress/v1/models/{model_name}/{action_type}
 				 * @param {int} $object_id Object ID.
@@ -255,7 +255,7 @@ final class Hook extends Component {
 			if ( $model ) {
 
 				/**
-				 * Fires when the model object status is updated. The dynamic part of the hook refers to the model name (e.g. `listing` or `vendor`). For example, use the `hivepress/v1/models/listing/update_status` hook to call a custom function each time the listing status is changed.
+				 * Fires when the model object status is updated. The dynamic part of the hook refers to the model name (e.g. `listing` or `review`). For example, use the `hivepress/v1/models/listing/update_status` hook to call a custom function each time the listing status is changed. The statuses depend on the model, for example `draft`, `pending` or `publish` for listings, and `approve` or `hold` for reviews.
 				 *
 				 * @hook hivepress/v1/models/{model_name}/update_status
 				 * @param {int} $object_id Object ID.
@@ -299,11 +299,11 @@ final class Hook extends Component {
 				}
 
 				/**
-				 * Fires when a specific model (e.g. `listing` or `vendor`) object field is updated. The last part of the hook refers to the field name. For example, use the `hivepress/v1/models/listing/update_image` hook to call a custom function each time the listing image is changed.
+				 * Fires when a specific model (e.g. `listing` or `review`) object field is updated. The last part of the hook refers to the field name. For example, use the `hivepress/v1/models/listing/update_image` hook to call a custom function each time the listing image is changed.
 				 *
 				 * @hook hivepress/v1/models/{model_name}/update_{field_name}
 				 * @param {int} $object_id Object ID.
-				 * @param {mixed} $value Field value.
+				 * @param {mixed} $value Field value, `null` if deleted, or an array of option IDs for categories and attributes with options.
 				 */
 				do_action( 'hivepress/v1/models/' . $model . '/update_' . $field, $post_id, $meta_value );
 			}

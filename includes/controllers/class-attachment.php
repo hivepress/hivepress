@@ -405,12 +405,12 @@ final class Attachment extends Controller {
 				if ( strlen( (string) $filename ) ) {
 
 					/**
-					 * Filters the attachment filename before the uploading.
+					 * Filters the filename of a file uploaded to a protected attachment field. By default, a random suffix is added to the filename, so the file URL can't be guessed. Make sure the returned filename is unique, otherwise an existing file may be overwritten.
 					 *
 					 * @hook hivepress/v1/models/attachment/filename
-					 * @param {string} $filename Filename.
-					 * @param {string} $ext File extension.
-					 * @param {string} $path Directory path.
+					 * @param {string} $filename Filename, including the extension.
+					 * @param {string} $ext File extension, with a leading dot.
+					 * @param {string} $dir Upload directory path.
 					 * @return {string} Filename.
 					 */
 					$filename = apply_filters( 'hivepress/v1/models/attachment/filename', $filename, $ext, $dir );
