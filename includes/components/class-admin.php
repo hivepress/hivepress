@@ -121,6 +121,30 @@ final class Admin extends Component {
 	}
 
 	/**
+	 * Gets field parent attribute.
+	 *
+	 * @param mixed $parents Parent field name, names, or names with values.
+	 * @return string
+	 */
+	protected function get_field_parent( $parents ) {
+		if ( ! is_array( $parents ) ) {
+			return hp\prefix( $parents );
+		}
+
+		$conditions = [];
+
+		foreach ( $parents as $name => $value ) {
+			if ( is_int( $name ) ) {
+				$conditions[ hp\prefix( $value ) ] = null;
+			} else {
+				$conditions[ hp\prefix( $name ) ] = is_null( $value ) ? null : array_map( 'strval', (array) $value );
+			}
+		}
+
+		return wp_json_encode( $conditions );
+	}
+
+	/**
 	 * Adds admin pages.
 	 */
 	public function add_admin_pages() {
@@ -479,7 +503,7 @@ final class Admin extends Component {
 
 			if ( $field->get_arg( '_parent' ) ) {
 				$attributes['data-component'] = 'field';
-				$attributes['data-parent']    = hp\prefix( $field->get_arg( '_parent' ) );
+				$attributes['data-parent']    = $this->get_field_parent( $field->get_arg( '_parent' ) );
 			}
 
 			// Render field.
@@ -1390,7 +1414,7 @@ final class Admin extends Component {
 
 							if ( $field->get_arg( '_parent' ) ) {
 								$attributes['data-component'] = 'field';
-								$attributes['data-parent']    = hp\prefix( $field->get_arg( '_parent' ) );
+								$attributes['data-parent']    = $this->get_field_parent( $field->get_arg( '_parent' ) );
 							}
 
 							// Render field.
@@ -1552,7 +1576,7 @@ final class Admin extends Component {
 
 					if ( $field->get_arg( '_parent' ) ) {
 						$attributes['data-component'] = 'field';
-						$attributes['data-parent']    = hp\prefix( $field->get_arg( '_parent' ) );
+						$attributes['data-parent']    = $this->get_field_parent( $field->get_arg( '_parent' ) );
 					}
 
 					if ( ! is_object( $term ) ) {
@@ -1711,7 +1735,7 @@ final class Admin extends Component {
 
 					if ( $field->get_arg( '_parent' ) ) {
 						$attributes['data-component'] = 'field';
-						$attributes['data-parent']    = hp\prefix( $field->get_arg( '_parent' ) );
+						$attributes['data-parent']    = $this->get_field_parent( $field->get_arg( '_parent' ) );
 					}
 
 					$output .= '<tr ' . hp\html_attributes( $attributes ) . '>';
