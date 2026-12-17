@@ -88,6 +88,44 @@ final class Admin extends Controller {
 							'description' => __( 'Returns the current settings.', 'hivepress' ),
 						],
 					],
+
+					/**
+					 * @OA\Patch(
+					 *     path="/settings",
+					 *     summary="Update settings",
+					 *     description="Updates the provided HivePress settings, while other settings keep their values. Integration and read-only settings can't be updated. Available only to users with the administrator role.",
+					 *     tags={"Settings"},
+					 *     @OA\RequestBody(
+					 *       @OA\JsonContent(
+					 *         type="object",
+					 *         @OA\AdditionalProperties(description="Setting value.")
+					 *       )
+					 *     ),
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="Updated setting values by name.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\AdditionalProperties(description="Setting value.")
+					 *         )
+					 *       )
+					 *     )
+					 * )
+					 */
+					'settings_patch_action'      => [
+						'base'   => 'settings_resource',
+						'method' => 'PATCH',
+						'action' => [ $this, 'update_settings' ],
+						'rest'   => true,
+
+						'mcp'    => [
+							'label'       => __( 'Update Settings', 'hivepress' ),
+							'description' => hivepress()->translator->get_string( 'updates_provided_fields' ),
+							'input_form'  => 'settings_update',
+						],
+					],
 				],
 			],
 			$args
@@ -210,17 +248,69 @@ final class Admin extends Controller {
 		// Get settings.
 		$settings = [];
 
-		foreach ( hivepress()->get_config( 'settings' ) as $tab_name => $tab ) {
-			if ( 'integrations' === $tab_name ) {
-				continue;
-			}
+		foreach ( ( new Forms\Settings_Update() )->get_fields() as $field_name => $field ) {
+			$settings[ $field_name ] = get_option( hp\prefix( $field_name ), $field->get_arg( 'default' ) );
+		}
 
-			foreach ( (array) hp\get_array_value( $tab, 'sections' ) as $section ) {
-				foreach ( (array) hp\get_array_value( $section, 'fields' ) as $field_name => $field ) {
-					$settings[ $field_name ] = get_option( hp\prefix( $field_name ), hp\get_array_value( $field, 'default' ) );
-				}
+		return hp\rest_response( 200, $settings );
+	}
+
+	/**
+	 * Updates settings.
+	 *
+	 * @param WP_REST_Request $request API request.
+	 * @return WP_Rest_Response
+	 */
+	public function update_settings( $request ) {
+
+		// Check authentication.
+		if ( ! is_user_logged_in() ) {
+			return hp\rest_error( 401 );
+		}
+
+		// Check permissions.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return hp\rest_error( 403 );
+		}
+
+		// Get fields.
+		$fields = array_filter(
+			array_intersect_key( ( new Forms\Settings_Update() )->get_fields(), $request->get_params() ),
+			function( $field ) {
+				return ! $field->get_arg( 'readonly' );
+			}
+		);
+
+		if ( ! $fields ) {
+			return hp\rest_error( 400 );
+		}
+
+		// Validate fields.
+		$errors = [];
+
+		foreach ( $fields as $field_name => $field ) {
+			$field->set_value( $request->get_param( $field_name ) );
+
+			if ( ! $field->validate() ) {
+				$errors = array_merge( $errors, array_values( $field->get_errors() ) );
 			}
 		}
+
+		if ( $errors ) {
+			return hp\rest_error( 400, $errors );
+		}
+
+		// Update settings.
+		$settings = [];
+
+		foreach ( $fields as $field_name => $field ) {
+			update_option( hp\prefix( $field_name ), $field->get_value() );
+
+			$settings[ $field_name ] = get_option( hp\prefix( $field_name ) );
+		}
+
+		// Refresh permalinks.
+		hivepress()->router->flush_rewrite_rules();
 
 		return hp\rest_response( 200, $settings );
 	}
