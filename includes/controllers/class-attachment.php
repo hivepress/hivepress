@@ -85,7 +85,7 @@ final class Attachment extends Controller {
 					 * @OA\Post(
 					 *     path="/attachments",
 					 *     summary="Upload an attachment",
-					 *     description="Uploads a file and attaches it to a field of an entry, such as listing images or a profile image. The file is sent as multipart form data, while administrators and editors can also provide the file URL instead. Users can upload files to their own entries that they can still edit, while administrators and editors can upload files to any entry. The allowed file formats, size and number of files depend on the field, and uploading to a single-file field replaces the current file.",
+					 *     description="Uploads a file and attaches it to a field of an entry, such as listing images or a profile image. The file is sent as multipart form data, while administrators can also provide the file URL instead. Users can upload files to their own entries that they can still edit, while administrators and editors can upload files to any entry. The allowed file formats, size and number of files depend on the field, and uploading to a single-file field replaces the current file.",
 					 *     tags={"Attachments"},
 					 *     @OA\RequestBody(
 					 *       @OA\JsonContent(
@@ -93,7 +93,7 @@ final class Attachment extends Controller {
 					 *         @OA\Property(property="parent_model", type="string", description="Entry type (e.g. `listing` or `user`)."),
 					 *         @OA\Property(property="parent_field", type="string", description="Entry field name (e.g. `images` or `image`)."),
 					 *         @OA\Property(property="file", type="string", format="binary", description="File contents."),
-					 *         @OA\Property(property="url", type="string", format="uri", description="File URL, available only to administrators and editors."),
+					 *         @OA\Property(property="url", type="string", format="uri", description="File URL, available only to administrators."),
 					 *       ),
 					 *     ),
 					 *     @OA\Response(
@@ -359,7 +359,7 @@ final class Attachment extends Controller {
 			}
 
 			$file = $_FILES['file']; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- REST API request with WordPress REST nonce check; the file type is validated by wp_check_filetype_and_ext() in is_valid_file() and by media_handle_upload().
-		} elseif ( current_user_can( 'edit_others_posts' ) && is_string( $request->get_param( 'url' ) ) ) {
+		} elseif ( current_user_can( 'manage_options' ) && is_string( $request->get_param( 'url' ) ) ) {
 
 			// Download file.
 			$file_path = download_url( $request->get_param( 'url' ), 30 );
