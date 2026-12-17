@@ -76,9 +76,7 @@ class File extends Field {
 			if ( $this->required && ( ! $this->value['tmp_name'] || ! $this->value['name'] ) ) {
 				$this->add_errors( sprintf( hivepress()->translator->get_string( 'field_is_required' ), $this->get_label( true ) ) );
 			} elseif ( $this->formats && ! hivepress()->attachment->is_valid_file( $this->value['tmp_name'], $this->value['name'], $this->formats ) ) {
-
-				/* translators: %s: file extensions. */
-				$this->add_errors( sprintf( esc_html__( 'Only %s files are allowed.', 'hivepress' ), strtoupper( implode( ', ', $this->formats ) ) ) );
+				$this->add_errors( sprintf( hivepress()->translator->get_string( 'only_n_files_are_allowed' ), strtoupper( implode( ', ', $this->formats ) ) ) );
 			}
 		}
 
