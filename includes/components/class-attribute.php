@@ -1510,8 +1510,8 @@ final class Attribute extends Component {
 
 					// Add option.
 					if ( is_bool( $order ) ) {
-						$options[ $attribute_name . '__asc' ]  = sprintf( '%s &uarr;', $label );
-						$options[ $attribute_name . '__desc' ] = sprintf( '%s &darr;', $label );
+						$options[ $attribute_name . '__asc' ]  = sprintf( '%s ↑', $label );
+						$options[ $attribute_name . '__desc' ] = sprintf( '%s ↓', $label );
 					} else {
 						$options[ $attribute_name . '__' . strtolower( $order ) ] = $label;
 					}
