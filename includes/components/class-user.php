@@ -135,7 +135,7 @@ final class User extends Component {
 		 *
 		 * @hook hivepress/v1/models/user/verify
 		 * @param {int} $user_id User ID.
-		 * @param {array} $values User values (on registration only).
+		 * @param {array} $values User values, if the email is verified right after registration (otherwise empty). They include the plain-text password, so make sure not to store or log them.
 		 */
 		do_action( 'hivepress/v1/models/user/verify', $user_id, $values );
 	}
