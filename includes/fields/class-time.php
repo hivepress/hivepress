@@ -98,6 +98,20 @@ class Time extends Number {
 	}
 
 	/**
+	 * Gets JSON schema.
+	 *
+	 * @return array
+	 */
+	public function get_schema() {
+		return array_merge(
+			parent::get_schema(),
+			[
+				'description' => hivepress()->translator->get_string( 'time_in_seconds_since_midnight' ),
+			]
+		);
+	}
+
+	/**
 	 * Renders field HTML.
 	 *
 	 * @return string
