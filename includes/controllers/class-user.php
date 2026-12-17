@@ -739,7 +739,7 @@ final class User extends Controller {
 			}
 
 			if ( ! wp_check_password( $form->get_value( 'current_password' ), $user->get_password(), $user->get_id() ) ) {
-				return hp\rest_error( 401, esc_html__( 'Current password is incorrect.', 'hivepress' ) );
+				return hp\rest_error( 403, esc_html__( 'Current password is incorrect.', 'hivepress' ) );
 			}
 		}
 
@@ -829,7 +829,7 @@ final class User extends Controller {
 			}
 
 			if ( ! wp_check_password( $form->get_value( 'password' ), $user->get_password(), $user->get_id() ) ) {
-				return hp\rest_error( 401, esc_html__( 'Password is incorrect.', 'hivepress' ) );
+				return hp\rest_error( 403, esc_html__( 'Password is incorrect.', 'hivepress' ) );
 			}
 
 			// Clear authentication.

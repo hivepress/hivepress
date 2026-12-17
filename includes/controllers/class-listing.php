@@ -844,7 +844,11 @@ final class Listing extends Controller {
 			return hp\rest_error( 404 );
 		}
 
-		if ( get_current_user_id() !== $listing->get_user__id() || ! in_array( $listing->get_status(), [ 'draft', 'publish' ], true ) ) {
+		if ( get_current_user_id() !== $listing->get_user__id() ) {
+			return hp\rest_error( 403 );
+		}
+
+		if ( ! in_array( $listing->get_status(), [ 'draft', 'publish' ], true ) ) {
 			return hp\rest_error( 400 );
 		}
 
