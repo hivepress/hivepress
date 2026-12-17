@@ -143,6 +143,21 @@ class Phone extends Text {
 	}
 
 	/**
+	 * Gets JSON schema.
+	 *
+	 * @return array|null
+	 */
+	public function get_schema() {
+		$schema = parent::get_schema();
+
+		if ( $schema ) {
+			unset( $schema['pattern'] );
+		}
+
+		return $schema;
+	}
+
+	/**
 	 * Sanitizes field value.
 	 */
 	protected function sanitize() {
