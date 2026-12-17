@@ -113,10 +113,22 @@ final class Attachment extends Component {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
 		// Download file.
-		$path = download_url( $url, 30 );
+		$path = wp_tempnam();
 
-		if ( is_wp_error( $path ) ) {
-			return $path;
+		$response = wp_safe_remote_get(
+			$url,
+			[
+				'timeout'             => 30,
+				'stream'              => true,
+				'filename'            => $path,
+				'limit_response_size' => $field->get_max_size() + 1,
+			]
+		);
+
+		if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) !== 200 ) {
+			wp_delete_file( $path );
+
+			return is_wp_error( $response ) ? $response : new \WP_Error( 'invalid_response', wp_remote_retrieve_response_message( $response ) );
 		}
 
 		// Get file.
