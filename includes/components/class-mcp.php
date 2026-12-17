@@ -276,8 +276,9 @@ final class MCP extends Component {
 	public function add_admin_notices( $notices ) {
 		if ( ! hp\is_plugin_active( 'WP\MCP\Core\McpAdapter' ) ) {
 			$notices['mcp_adapter_required'] = [
-				'type' => 'error',
-				'text' => sprintf( hivepress()->translator->get_string( 'plugin_required_for_feature' ), '<a href="https://wordpress.org/plugins/mcp-adapter/" target="_blank">MCP Adapter</a>', hivepress()->get_name() . ' MCP' ),
+				'type'        => 'error',
+				'text'        => sprintf( hivepress()->translator->get_string( 'plugin_required_for_feature' ), '<a href="https://wordpress.org/plugins/mcp-adapter/" target="_blank">MCP Adapter</a>', hivepress()->get_name() . ' MCP' ),
+				'dismissible' => true,
 			];
 		}
 

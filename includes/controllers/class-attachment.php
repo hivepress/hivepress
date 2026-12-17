@@ -85,16 +85,29 @@ final class Attachment extends Controller {
 					 * @OA\Post(
 					 *     path="/attachments",
 					 *     summary="Upload an attachment",
-					 *     description="Uploads a file and attaches it to a field of an entry, such as listing images or a profile image. The file is sent as multipart form data, while administrators and editors can also provide the file URL instead. Users can upload files to their own entries that they can still edit, while administrators and editors can upload files to any entry. The allowed file formats, size and number of files depend on the field, and uploading to a single-file field replaces the current file.",
+					 *     description="Uploads a file and attaches it to a field of an entry, such as listing images or a profile image. The file is sent as multipart form data, while administrators can also provide the file URL instead. Users can upload files to their own entries that they can still edit, while administrators and editors can upload files to any entry. The allowed file formats, size and number of files depend on the field, and uploading to a single-file field replaces the current file.",
 					 *     tags={"Attachments"},
 					 *     @OA\RequestBody(
-					 *       @OA\JsonContent(
-					 *         @OA\Property(property="parent", type="integer", description="Entry ID."),
-					 *         @OA\Property(property="parent_model", type="string", description="Entry type (e.g. `listing` or `user`)."),
-					 *         @OA\Property(property="parent_field", type="string", description="Entry field name (e.g. `images` or `image`)."),
-					 *         @OA\Property(property="file", type="string", format="binary", description="File contents."),
-					 *         @OA\Property(property="url", type="string", format="uri", description="File URL, available only to administrators and editors."),
+					 *       @OA\MediaType(
+					 *         mediaType="multipart/form-data",
+					 *         @OA\Schema(
+					 *           required={"parent", "parent_model", "parent_field", "file"},
+					 *           @OA\Property(property="parent", type="integer", description="Entry ID."),
+					 *           @OA\Property(property="parent_model", type="string", description="Entry type (e.g. `listing` or `user`)."),
+					 *           @OA\Property(property="parent_field", type="string", description="Entry field name (e.g. `images` or `image`)."),
+					 *           @OA\Property(property="file", type="string", format="binary", description="File contents.")
+					 *         )
 					 *       ),
+					 *       @OA\MediaType(
+					 *         mediaType="application/json",
+					 *         @OA\Schema(
+					 *           required={"parent", "parent_model", "parent_field", "url"},
+					 *           @OA\Property(property="parent", type="integer", description="Entry ID."),
+					 *           @OA\Property(property="parent_model", type="string", description="Entry type (e.g. `listing` or `user`)."),
+					 *           @OA\Property(property="parent_field", type="string", description="Entry field name (e.g. `images` or `image`)."),
+					 *           @OA\Property(property="url", type="string", format="uri", description="File URL, available only to administrators.")
+					 *         )
+					 *       )
 					 *     ),
 					 *     @OA\Response(
 					 *       response="201",
@@ -274,6 +287,11 @@ final class Attachment extends Controller {
 			return hp\rest_error( 404 );
 		}
 
+		// Check permissions.
+		if ( ! hivepress()->attachment->is_manageable_parent( $parent ) ) {
+			return hp\rest_error( 403 );
+		}
+
 		// Set response.
 		$response = $attachment->serialize();
 
@@ -327,7 +345,7 @@ final class Attachment extends Controller {
 		}
 
 		// Check permissions.
-		if ( ! current_user_can( 'edit_others_posts' ) && ! hivepress()->attachment->is_editable_parent( $parent, $parent_field->get_name() ) ) {
+		if ( ! hivepress()->attachment->is_manageable_parent( $parent ) && ! hivepress()->attachment->is_editable_parent( $parent, $parent_field->get_name() ) ) {
 			return hp\rest_error( 403 );
 		}
 
@@ -342,8 +360,7 @@ final class Attachment extends Controller {
 
 		// Check attachment limit.
 		if ( $parent_field->is_multiple() && $attachments->count() >= $parent_field->get_max_files() ) {
-			/* translators: %s: files number. */
-			return hp\rest_error( 403, sprintf( esc_html__( 'Only up to %s files can be uploaded.', 'hivepress' ), number_format_i18n( $parent_field->get_max_files() ) ) );
+			return hp\rest_error( 403, sprintf( hivepress()->translator->get_string( 'only_up_to_n_files_can_be_uploaded' ), number_format_i18n( $parent_field->get_max_files() ) ) );
 		}
 
 		// Get file.
@@ -359,51 +376,25 @@ final class Attachment extends Controller {
 			}
 
 			$file = $_FILES['file']; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- REST API request with WordPress REST nonce check; the file type is validated by wp_check_filetype_and_ext() in is_valid_file() and by media_handle_upload().
-		} elseif ( current_user_can( 'edit_others_posts' ) && is_string( $request->get_param( 'url' ) ) ) {
+
+			// Check file.
+			$error = hivepress()->attachment->get_file_error( $file, $parent_field );
+
+			if ( $error ) {
+				return hp\rest_error( 400, $error );
+			}
+		} elseif ( current_user_can( 'manage_options' ) && is_string( $request->get_param( 'url' ) ) ) {
 
 			// Download file.
-			$file_path = download_url( $request->get_param( 'url' ), 30 );
+			$file = hivepress()->attachment->download_file( $request->get_param( 'url' ), $parent_field );
 
-			if ( is_wp_error( $file_path ) ) {
-				return hp\rest_error( 400, $file_path->get_error_messages() );
-			}
-
-			$file = [
-				'name'     => sanitize_file_name( wp_basename( rawurldecode( (string) wp_parse_url( $request->get_param( 'url' ), PHP_URL_PATH ) ) ) ),
-				'tmp_name' => $file_path,
-				'size'     => filesize( $file_path ),
-			];
-
-			if ( ! $file['name'] ) {
-				wp_delete_file( $file_path );
-
-				return hp\rest_error( 400 );
+			if ( is_wp_error( $file ) ) {
+				return hp\rest_error( 400, $file->get_error_messages() );
 			}
 		}
 
 		if ( ! $file ) {
 			return hp\rest_error( 400 );
-		}
-
-		// Check file.
-		$error = null;
-
-		if ( $parent_field->get_formats() && ! hivepress()->attachment->is_valid_file( $file['tmp_name'], $file['name'], $parent_field->get_formats() ) ) {
-
-			/* translators: %s: file extensions. */
-			$error = sprintf( esc_html__( 'Only %s files are allowed.', 'hivepress' ), strtoupper( implode( ', ', $parent_field->get_formats() ) ) );
-		} elseif ( $file['size'] > $parent_field->get_max_size() ) {
-
-			/* translators: %s: file size. */
-			$error = sprintf( esc_html__( 'The file size must not exceed %s.', 'hivepress' ), size_format( $parent_field->get_max_size() ) );
-		}
-
-		if ( $error ) {
-			if ( ! isset( $_FILES['file'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- REST API request with WordPress REST nonce check.
-				wp_delete_file( $file['tmp_name'] );
-			}
-
-			return hp\rest_error( 400, $error );
 		}
 
 		// Get file callback.
@@ -414,12 +405,12 @@ final class Attachment extends Controller {
 				if ( strlen( (string) $filename ) ) {
 
 					/**
-					 * Filters the attachment filename before the uploading.
+					 * Filters the filename of a file uploaded to a protected attachment field. By default, a random suffix is added to the filename, so the file URL can't be guessed. Make sure the returned filename is unique, otherwise an existing file may be overwritten.
 					 *
 					 * @hook hivepress/v1/models/attachment/filename
-					 * @param {string} $filename Filename.
-					 * @param {string} $ext File extension.
-					 * @param {string} $path Directory path.
+					 * @param {string} $filename Filename, including the extension.
+					 * @param {string} $ext File extension, with a leading dot.
+					 * @param {string} $dir Upload directory path.
 					 * @return {string} Filename.
 					 */
 					$filename = apply_filters( 'hivepress/v1/models/attachment/filename', $filename, $ext, $dir );
@@ -446,15 +437,7 @@ final class Attachment extends Controller {
 		if ( isset( $_FILES['file'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- REST API request with WordPress REST nonce check.
 			$attachment_id = media_handle_upload( 'file', $parent_id, [], $overrides );
 		} else {
-			$overrides_callback = function ( $args ) use ( $overrides ) {
-				return array_merge( (array) $args, $overrides );
-			};
-
-			add_filter( 'wp_handle_sideload_overrides', $overrides_callback );
-
 			$attachment_id = media_handle_sideload( $file, $parent_id );
-
-			remove_filter( 'wp_handle_sideload_overrides', $overrides_callback );
 
 			if ( is_wp_error( $attachment_id ) ) {
 				wp_delete_file( $file['tmp_name'] );
@@ -543,7 +526,9 @@ final class Attachment extends Controller {
 		}
 
 		// Check permissions.
-		if ( ! current_user_can( 'edit_others_posts' ) && ! hivepress()->attachment->is_editable_parent( $parent, $attachment->get_parent_field() ) ) {
+		$manageable = hivepress()->attachment->is_manageable_parent( $parent );
+
+		if ( ! $manageable && ! hivepress()->attachment->is_editable_parent( $parent, $attachment->get_parent_field() ) ) {
 			return hp\rest_error( 403 );
 		}
 
@@ -557,7 +542,7 @@ final class Attachment extends Controller {
 		// Get values.
 		$values = array_intersect_key(
 			$request->get_params(),
-			array_flip( current_user_can( 'edit_others_posts' ) ? [ 'sort_order', 'title', 'alt_text' ] : [ 'sort_order' ] )
+			array_flip( $manageable ? [ 'sort_order', 'title', 'alt_text' ] : [ 'sort_order' ] )
 		);
 
 		if ( ! $values ) {
@@ -608,7 +593,7 @@ final class Attachment extends Controller {
 		}
 
 		// Check permissions.
-		if ( ! current_user_can( 'delete_others_posts' ) && ! hivepress()->attachment->is_editable_parent( $parent, $attachment->get_parent_field() ) ) {
+		if ( ! hivepress()->attachment->is_manageable_parent( $parent ) && ! hivepress()->attachment->is_editable_parent( $parent, $attachment->get_parent_field() ) ) {
 			return hp\rest_error( 403 );
 		}
 

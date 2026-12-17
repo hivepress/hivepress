@@ -504,11 +504,48 @@ return [
 				'_order' => 5,
 
 				'fields' => [
-					'enable_mcp' => [
-						'label'   => esc_html__( 'AI Agents', 'hivepress' ),
-						'caption' => esc_html__( 'Allow access via MCP', 'hivepress' ),
-						'type'    => 'checkbox',
-						'_order'  => 10,
+					'enable_mcp'        => [
+						'label'       => esc_html__( 'AI Agents', 'hivepress' ),
+						'caption'     => esc_html__( 'Allow access via MCP', 'hivepress' ),
+						'description' => esc_html__( 'Manage HivePress with prompts in AI agents, for example to add listings or change settings.', 'hivepress' ),
+						'type'        => 'checkbox',
+						'_order'      => 10,
+					],
+
+					'mcp_url'           => [
+						'label'    => esc_html__( 'Server URL', 'hivepress' ),
+						'type'     => 'url',
+						'default'  => rest_url( 'mcp/mcp-adapter-default-server' ),
+						'readonly' => true,
+						'_parent'  => 'enable_mcp',
+						'_order'   => 20,
+					],
+
+					'mcp_key'           => [
+						'label'       => hivepress()->translator->get_string( 'api_key' ),
+						'description' => esc_html__( 'The key gives AI agents the same access as your account and is shown only once. Generating a new key revokes the previous one.', 'hivepress' ),
+						'type'        => 'mcp_button',
+						'readonly'    => true,
+						'_parent'     => 'enable_mcp',
+						'_order'      => 30,
+					],
+
+					'mcp_password'      => [
+						'label'       => esc_html__( 'Application Password', 'hivepress' ),
+						'description' => esc_html__( 'Use it with your username for AI agents that ask for a username and password.', 'hivepress' ),
+						'type'        => 'text',
+						'readonly'    => true,
+						'_parent'     => 'enable_mcp',
+						'_order'      => 40,
+					],
+
+					'mcp_authorization' => [
+						'label'       => hivepress()->translator->get_string( 'authorization' ),
+						'description' => esc_html__( 'Use it as the Authorization header value for AI agents that ask for a header or an API key.', 'hivepress' ),
+						'type'        => 'text',
+						'readonly'    => true,
+						'_parent'     => 'enable_mcp',
+						'_order'      => 50,
 					],
 				],
 			],

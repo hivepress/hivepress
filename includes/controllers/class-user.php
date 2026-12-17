@@ -57,15 +57,27 @@ final class User extends Controller {
 					 * @OA\Post(
 					 *     path="/users",
 					 *     summary="Register a user",
+					 *     description="Registers a new user, if registration is enabled in the settings. If email verification is enabled, a verification email is sent, otherwise a guest user is logged in right away. Logged-in users can't register new users, unless they have the administrator role.",
 					 *     tags={"Users"},
 					 *     @OA\RequestBody(
 					 *       @OA\JsonContent(
+					 *         required={"email", "password"},
 					 *         @OA\Property(property="username", type="string", description="Username."),
 					 *         @OA\Property(property="email", type="string", description="Email address."),
 					 *         @OA\Property(property="password", type="string", description="Password.")
 					 *       ),
 					 *     ),
-					 *     @OA\Response(response="201", description="")
+					 *     @OA\Response(
+					 *       response="201",
+					 *       description="User registered.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="User ID.")
+					 *         )
+					 *       )
+					 *     )
 					 * )
 					 */
 					'user_register_action'         => [
@@ -79,14 +91,26 @@ final class User extends Controller {
 					 * @OA\Post(
 					 *     path="/users/login",
 					 *     summary="Login a user",
+					 *     description="Logs in a user with the username or email address and password, unless the user's email address is not verified yet. Logged-in users can't log in again, unless they have the administrator role.",
 					 *     tags={"Users"},
 					 *     @OA\RequestBody(
 					 *       @OA\JsonContent(
+					 *         required={"username_or_email", "password"},
 					 *         @OA\Property(property="username_or_email", type="string", description="Username or email address."),
 					 *         @OA\Property(property="password", type="string", description="Password.")
 					 *       ),
 					 *     ),
-					 *     @OA\Response(response="200", description="")
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="User logged in.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="User ID.")
+					 *         )
+					 *       )
+					 *     )
 					 * )
 					 */
 					'user_login_action'            => [
@@ -101,13 +125,25 @@ final class User extends Controller {
 					 * @OA\Post(
 					 *     path="/users/request-password",
 					 *     summary="Request a password reset",
+					 *     description="Sends an email with the password reset link to the user with the provided username or email address. Logged-in users can't request a password reset, unless they have the administrator role.",
 					 *     tags={"Users"},
 					 *     @OA\RequestBody(
 					 *       @OA\JsonContent(
+					 *         required={"username_or_email"},
 					 *         @OA\Property(property="username_or_email", type="string", description="Username or email address.")
 					 *       ),
 					 *     ),
-					 *     @OA\Response(response="200", description="")
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="Password reset email sent.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="User ID.")
+					 *         )
+					 *       )
+					 *     )
 					 * )
 					 */
 					'user_password_request_action' => [
@@ -122,15 +158,27 @@ final class User extends Controller {
 					 * @OA\Post(
 					 *     path="/users/reset-password",
 					 *     summary="Reset a password",
+					 *     description="Sets a new password using the key from the password reset email, then logs in the user. Logged-in users can't reset a password, unless they have the administrator role.",
 					 *     tags={"Users"},
 					 *     @OA\RequestBody(
 					 *       @OA\JsonContent(
+					 *         required={"username", "password", "password_reset_key"},
 					 *         @OA\Property(property="username", type="string", description="Username."),
 					 *         @OA\Property(property="password", type="string", description="New password."),
 					 *         @OA\Property(property="password_reset_key", type="string", description="Password reset key.")
 					 *       ),
 					 *     ),
-					 *     @OA\Response(response="200", description="")
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="Password reset.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="User ID.")
+					 *         )
+					 *       )
+					 *     )
 					 * )
 					 */
 					'user_password_reset_action'   => [
@@ -145,11 +193,33 @@ final class User extends Controller {
 					 * @OA\Post(
 					 *     path="/users/{user_id}",
 					 *     summary="Update a user",
-					 *     description="In addition to the default user fields, you can also update custom fields added via the vendor attributes or HivePress extensions.",
+					 *     description="Updates all the profile fields, so fields that are not provided are cleared. In addition to the default user fields, you can also update custom fields added via the vendor attributes or HivePress extensions. Changing the email address or password requires the current password, and a new email address may need verification first. Users can update only their own profile, while administrators can update any user.",
 					 *     tags={"Users"},
 					 *     @OA\Parameter(ref="#/components/parameters/user_id"),
-					 *     @OA\RequestBody(@OA\JsonContent(ref="#/components/schemas/User")),
-					 *     @OA\Response(response="200", description="")
+					 *     @OA\RequestBody(
+					 *       @OA\JsonContent(
+					 *         allOf={
+					 *           @OA\Schema(ref="#/components/schemas/User"),
+					 *           @OA\Schema(
+					 *             required={"email"},
+					 *             @OA\Property(property="email", type="string", description="Email address."),
+					 *             @OA\Property(property="password", type="string", description="New password."),
+					 *             @OA\Property(property="current_password", type="string", description="Current password, required for changing the own email address or password.")
+					 *           )
+					 *         }
+					 *       )
+					 *     ),
+					 *     @OA\Response(
+					 *       response="200",
+					 *       description="User updated.",
+					 *       @OA\JsonContent(
+					 *         @OA\Property(
+					 *           property="data",
+					 *           type="object",
+					 *           @OA\Property(property="id", type="integer", description="User ID.")
+					 *         )
+					 *       )
+					 *     )
 					 * )
 					 */
 					'user_update_action'           => [
@@ -164,9 +234,15 @@ final class User extends Controller {
 					 * @OA\Delete(
 					 *     path="/users/{user_id}",
 					 *     summary="Delete a user",
+					 *     description="Permanently deletes a user account, if account deletion is enabled in the settings. Users can delete only their own account by providing the current password, while administrators can delete any user.",
 					 *     tags={"Users"},
 					 *     @OA\Parameter(ref="#/components/parameters/user_id"),
-					 *     @OA\Response(response="204", description="")
+					 *     @OA\RequestBody(
+					 *       @OA\JsonContent(
+					 *         @OA\Property(property="password", type="string", description="Current password, required for deleting the own account.")
+					 *       ),
+					 *     ),
+					 *     @OA\Response(response="204", description="User deleted.")
 					 * )
 					 */
 					'user_delete_action'           => [
@@ -637,7 +713,7 @@ final class User extends Controller {
 		}
 
 		// Check permissions.
-		if ( ! current_user_can( 'edit_users' ) && get_current_user_id() !== $user->get_id() ) {
+		if ( ! current_user_can( 'edit_user', $user->get_id() ) ) {
 			return hp\rest_error( 403 );
 		}
 
@@ -663,7 +739,7 @@ final class User extends Controller {
 			}
 
 			if ( ! wp_check_password( $form->get_value( 'current_password' ), $user->get_password(), $user->get_id() ) ) {
-				return hp\rest_error( 401, esc_html__( 'Current password is incorrect.', 'hivepress' ) );
+				return hp\rest_error( 403, esc_html__( 'Current password is incorrect.', 'hivepress' ) );
 			}
 		}
 
@@ -740,7 +816,7 @@ final class User extends Controller {
 		}
 
 		// Check permissions.
-		if ( ! current_user_can( 'delete_users' ) && get_current_user_id() !== $user->get_id() ) {
+		if ( ! current_user_can( 'delete_user', $user->get_id() ) && get_current_user_id() !== $user->get_id() ) {
 			return hp\rest_error( 403 );
 		}
 
@@ -753,7 +829,7 @@ final class User extends Controller {
 			}
 
 			if ( ! wp_check_password( $form->get_value( 'password' ), $user->get_password(), $user->get_id() ) ) {
-				return hp\rest_error( 401, esc_html__( 'Password is incorrect.', 'hivepress' ) );
+				return hp\rest_error( 403, esc_html__( 'Password is incorrect.', 'hivepress' ) );
 			}
 
 			// Clear authentication.

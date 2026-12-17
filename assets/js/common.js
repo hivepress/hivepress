@@ -1559,10 +1559,27 @@ var hivepress = {
 		// Field
 		container.find(hivepress.getSelector('field')).each(function () {
 			var field = $(this),
-				parentName = field.data('parent');
+				parents = field.data('parent'),
+				parentFields = [];
 
-			if (parentName) {
-				var parentField = field.closest('form').find(':input[name="' + parentName + '"],:input[name="' + parentName + '[]"]');
+			if (parents) {
+				if (typeof parents !== 'object') {
+					var parentName = parents;
+
+					parents = {};
+					parents[parentName] = null;
+				}
+
+				$.each(parents, function (name, values) {
+					var parentField = field.closest('form').find(':input[name="' + name + '"],:input[name="' + name + '[]"]');
+
+					if (parentField.length) {
+						parentFields.push({
+							field: parentField,
+							values: values,
+						});
+					}
+				});
 
 				if (field.parent().is('td')) {
 					field = field.closest('tr');
@@ -1570,17 +1587,46 @@ var hivepress = {
 					field = field.closest('div');
 				}
 
-				if (parentField.length) {
-					if ($.isEmptyObject(parentField.val()) || (parentField.is(':checkbox, :radio') && !parentField.prop('checked'))) {
+				if (parentFields.length) {
+					var isVisible = function () {
+						return parentFields.every(function (parent) {
+							var values = parent.field.is(':checkbox, :radio') ? parent.field.filter(':checked').map(function () {
+								return $(this).val();
+							}).get() : $.makeArray(parent.field.val());
+
+							if (parent.field.parentsUntil('form').filter(function () {
+								return this.style.display === 'none';
+							}).length) {
+								return false;
+							}
+
+							if (parent.values === null) {
+								return values.some(function (value) {
+									return !$.isEmptyObject(value);
+								});
+							}
+
+							return (values.length ? values : ['']).some(function (value) {
+								return $.inArray(String(value), parent.values) !== -1;
+							});
+						});
+					};
+
+					var visible = isVisible();
+
+					if (!visible) {
 						field.hide();
 					}
 
-					parentField.on('input change', function () {
-						if ($.isEmptyObject($(this).val()) || ($(this).is(':checkbox, :radio') && !$(this).prop('checked'))) {
-							field.hide();
-						} else {
-							field.show();
-						}
+					$.each(parentFields, function (index, parent) {
+						parent.field.on('input change hivepress:toggle', function () {
+							if (isVisible() !== visible) {
+								visible = !visible;
+
+								field.toggle(visible);
+								field.find(':input').trigger('hivepress:toggle');
+							}
+						});
 					});
 				}
 			}

@@ -74,6 +74,7 @@ return [
 	'returns_entry_details'                     => esc_html__( 'Returns the entry details.', 'hivepress' ),
 	'searches_published_entries'                => esc_html__( 'Searches published entries by keywords, category and other parameters.', 'hivepress' ),
 	'updates_provided_fields'                   => esc_html__( 'Updates the provided fields, while other fields keep their values.', 'hivepress' ),
+	'time_in_seconds_since_midnight'            => esc_html__( 'Time in seconds since midnight.', 'hivepress' ),
 	'performance'                               => esc_html__( 'Performance', 'hivepress' ),
 	'storage'                                   => esc_html__( 'Storage', 'hivepress' ),
 	'storage_period'                            => esc_html__( 'Storage Period', 'hivepress' ),
@@ -121,6 +122,8 @@ return [
 	'extension_is_incompatible_with_core'       => esc_html__( '%s extension is incompatible with the current HivePress version, please update HivePress or deactivate it.', 'hivepress' ),
 	/* translators: 1: plugin name, 2: feature name. */
 	'plugin_required_for_feature'               => esc_html__( 'The %1$s plugin must be installed and activated for %2$s to work.', 'hivepress' ),
+	/* translators: %s: service name. */
+	'api_key_is_missing_or_invalid'             => esc_html__( '%s API key is missing or invalid.', 'hivepress' ),
 	/* translators: %s: terms URL. */
 	'i_agree_to_terms_and_conditions'           => hp\sanitize_html( __( 'I agree to the <a href="%s" target="_blank">terms and conditions</a>', 'hivepress' ) ),
 	/* translators: %s: field label. */
@@ -133,6 +136,12 @@ return [
 	'field_longer_than_n_characters'            => esc_html__( '"%1$s" can\'t be longer than %2$s characters.', 'hivepress' ),
 	/* translators: 1: field label, 2: length. */
 	'field_shorter_than_n_characters'           => esc_html__( '"%1$s" should be at least %2$s characters long.', 'hivepress' ),
+	/* translators: %s: files number. */
+	'only_up_to_n_files_can_be_uploaded'        => esc_html__( 'Only up to %s files can be uploaded.', 'hivepress' ),
+	/* translators: %s: file extensions. */
+	'only_n_files_are_allowed'                  => esc_html__( 'Only %s files are allowed.', 'hivepress' ),
+	/* translators: %s: file size. */
+	'file_size_must_not_exceed_n'               => esc_html__( 'The file size must not exceed %s.', 'hivepress' ),
 
 	// Listings.
 	'listing'                                   => esc_html__( 'Listing', 'hivepress' ),

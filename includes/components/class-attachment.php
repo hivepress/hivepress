@@ -86,6 +86,78 @@ final class Attachment extends Component {
 	}
 
 	/**
+	 * Gets the file error for the attachment field.
+	 *
+	 * @param array  $file File details.
+	 * @param object $field Field object.
+	 * @return string|null
+	 */
+	public function get_file_error( $file, $field ) {
+		if ( $field->get_formats() && ! $this->is_valid_file( $file['tmp_name'], $file['name'], $field->get_formats() ) ) {
+			return sprintf( hivepress()->translator->get_string( 'only_n_files_are_allowed' ), strtoupper( implode( ', ', $field->get_formats() ) ) );
+		} elseif ( $file['size'] > $field->get_max_size() ) {
+			return sprintf( hivepress()->translator->get_string( 'file_size_must_not_exceed_n' ), size_format( $field->get_max_size() ) );
+		}
+
+		return null;
+	}
+
+	/**
+	 * Downloads a file for the attachment field.
+	 *
+	 * @param string $url File URL.
+	 * @param object $field Field object.
+	 * @return array|WP_Error
+	 */
+	public function download_file( $url, $field ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+
+		// Download file.
+		$path = wp_tempnam();
+
+		$response = wp_safe_remote_get(
+			$url,
+			[
+				'timeout'             => 30,
+				'stream'              => true,
+				'filename'            => $path,
+				'limit_response_size' => $field->get_max_size() + 1,
+			]
+		);
+
+		if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) !== 200 ) {
+			wp_delete_file( $path );
+
+			return is_wp_error( $response ) ? $response : new \WP_Error( 'invalid_response', wp_remote_retrieve_response_message( $response ) );
+		}
+
+		// Get file.
+		$file = [
+			'name'     => sanitize_file_name( wp_basename( rawurldecode( (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) ),
+			'tmp_name' => $path,
+			'size'     => filesize( $path ),
+		];
+
+		// Check file.
+		$error = $file['name'] ? $this->get_file_error( $file, $field ) : esc_html__( 'Invalid file name.', 'hivepress' );
+
+		if ( $error ) {
+			wp_delete_file( $path );
+
+			return new \WP_Error( 'invalid_file', $error );
+		}
+
+		// Generate file name.
+		if ( $field->is_protected() ) {
+			$ext = pathinfo( $file['name'], PATHINFO_EXTENSION );
+
+			$file['name'] = apply_filters( 'hivepress/v1/models/attachment/filename', $file['name'], $ext ? '.' . $ext : '', wp_upload_dir()['path'] );
+		}
+
+		return $file;
+	}
+
+	/**
 	 * Gets allowed parent statuses.
 	 *
 	 * @return array
@@ -143,6 +215,26 @@ final class Attachment extends Component {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Checks if the parent object is manageable.
+	 *
+	 * @param object $object Parent object.
+	 * @return bool
+	 */
+	public function is_manageable_parent( $object ) {
+		if ( $object::_get_meta( 'type' ) === 'post' ) {
+			$post_type = get_post_type_object( $object::_get_meta( 'alias' ) );
+
+			return $post_type && current_user_can( $post_type->cap->edit_others_posts ) && current_user_can( 'edit_post', $object->get_id() );
+		} elseif ( $object::_get_meta( 'type' ) === 'comment' ) {
+			return current_user_can( 'edit_comment', $object->get_id() );
+		} elseif ( $object::_get_meta( 'type' ) === 'user' ) {
+			return current_user_can( 'edit_users' ) && current_user_can( 'edit_user', $object->get_id() );
+		}
+
+		return current_user_can( 'manage_options' );
 	}
 
 	/**

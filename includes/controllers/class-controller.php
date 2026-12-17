@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  * @OA\Info(
  *   title="HivePress REST API",
  *   version="1.0",
- *   description="This is a reference of all the endpoints available in HivePress REST API. Since it's based on WordPress REST API, you can refer to the [WordPress documentation](https://developer.wordpress.org/rest-api/) for the available authentication methods and more details."
+ *   description="This is a reference of all the endpoints available in HivePress REST API. Since it's based on WordPress REST API, you can refer to the [WordPress documentation](https://developer.wordpress.org/rest-api/) for the available authentication methods and more details. External apps and AI agents can authenticate with application passwords, while requests from the site itself use the cookie and the `X-WP-Nonce` header."
  * )
  */
 abstract class Controller {

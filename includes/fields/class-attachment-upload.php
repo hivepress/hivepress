@@ -381,10 +381,8 @@ class Attachment_Upload extends Field {
 
 					'data-messages'  => wp_json_encode(
 						[
-							/* translators: %s: file size. */
-							'max_size'  => sprintf( esc_html__( 'The file size must not exceed %s.', 'hivepress' ), size_format( $this->get_max_size() ) ),
-							/* translators: %s: files number. */
-							'max_files' => sprintf( esc_html__( 'Only up to %s files can be uploaded.', 'hivepress' ), number_format_i18n( $this->max_files ) ),
+							'max_size'  => sprintf( hivepress()->translator->get_string( 'file_size_must_not_exceed_n' ), size_format( $this->get_max_size() ) ),
+							'max_files' => sprintf( hivepress()->translator->get_string( 'only_up_to_n_files_can_be_uploaded' ), number_format_i18n( $this->max_files ) ),
 						]
 					),
 				],

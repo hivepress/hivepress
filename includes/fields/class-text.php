@@ -189,6 +189,7 @@ class Text extends Field {
 				'type'      => 'string',
 				'minLength' => absint( $this->min_length ),
 				'maxLength' => absint( $this->max_length ),
+				'pattern'   => is_null( $this->pattern ) ? null : '^' . $this->pattern . '$',
 			]
 		);
 	}
