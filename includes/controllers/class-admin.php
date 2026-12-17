@@ -124,7 +124,7 @@ final class Admin extends Controller {
 		}
 
 		// Check permissions.
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'deactivate_plugin', plugin_basename( HP_FILE ) ) ) {
 			return hp\rest_error( 403 );
 		}
 

@@ -816,7 +816,7 @@ final class User extends Controller {
 		}
 
 		// Check permissions.
-		if ( ! current_user_can( 'delete_users' ) && get_current_user_id() !== $user->get_id() ) {
+		if ( ! current_user_can( 'delete_user', $user->get_id() ) && get_current_user_id() !== $user->get_id() ) {
 			return hp\rest_error( 403 );
 		}
 
