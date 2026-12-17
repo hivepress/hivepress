@@ -133,6 +133,12 @@ return [
 	'field_longer_than_n_characters'            => esc_html__( '"%1$s" can\'t be longer than %2$s characters.', 'hivepress' ),
 	/* translators: 1: field label, 2: length. */
 	'field_shorter_than_n_characters'           => esc_html__( '"%1$s" should be at least %2$s characters long.', 'hivepress' ),
+	/* translators: %s: files number. */
+	'only_up_to_n_files_can_be_uploaded'        => esc_html__( 'Only up to %s files can be uploaded.', 'hivepress' ),
+	/* translators: %s: file extensions. */
+	'only_n_files_are_allowed'                  => esc_html__( 'Only %s files are allowed.', 'hivepress' ),
+	/* translators: %s: file size. */
+	'file_size_must_not_exceed_n'               => esc_html__( 'The file size must not exceed %s.', 'hivepress' ),
 
 	// Listings.
 	'listing'                                   => esc_html__( 'Listing', 'hivepress' ),
