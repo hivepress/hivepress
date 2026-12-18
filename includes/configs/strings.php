@@ -83,6 +83,7 @@ return [
 	'secret_key'                                => esc_html__( 'Secret Key', 'hivepress' ),
 	'client_id'                                 => esc_html__( 'Client ID', 'hivepress' ),
 	'client_secret'                             => esc_html__( 'Client Secret', 'hivepress' ),
+	'url'                                       => esc_html__( 'URL', 'hivepress' ),
 	'redirect_url'                              => esc_html__( 'Redirect URL', 'hivepress' ),
 	'app_id'                                    => esc_html__( 'App ID', 'hivepress' ),
 	'authorization'                             => esc_html__( 'Authorization', 'hivepress' ),
