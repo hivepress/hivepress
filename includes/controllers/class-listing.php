@@ -76,7 +76,7 @@ final class Listing extends Controller {
 
 						'mcp'    => [
 							'label'        => hivepress()->translator->get_string( 'search_listings' ),
-							'description'  => 'Searches listings and returns their fields, with the `total` and `total_pages` numbers. Listings are the main site entries, such as businesses, jobs or properties, and each listing belongs to a category that may add its own fields. Only the fields shared by all categories can be used for searching, and searching in a category includes its subcategories.',
+							'description'  => 'Searches listings and returns their fields, with the `total` and `total_pages` numbers. Listings are the main site entries, and each listing belongs to a category that may add its own fields. Only the fields shared by all categories can be used for searching, and searching in a category includes its subcategories.',
 							'input_form'   => [ 'listing_search', 'listing_filter', 'listing_sort' ],
 
 							'input_schema' => [
@@ -136,7 +136,7 @@ final class Listing extends Controller {
 
 						'mcp'      => [
 							'label'        => hivepress()->translator->get_string( 'add_listing' ),
-							'description'  => 'Adds a listing owned by the current user. Fields specific to some categories aren\'t listed, but they can be set by their names as returned for listings of the same category. Files, such as images, can be uploaded with the attachment upload ability after the listing is added.',
+							'description'  => 'Adds a listing owned by the current user. Category-specific fields aren\'t listed, but they can be set by their names as returned for listings in the same category. Files, such as images, can be uploaded with the attachment upload ability after the listing is added.',
 							'input_form'   => 'listing_submit',
 
 							'input_schema' => [
@@ -189,7 +189,7 @@ final class Listing extends Controller {
 
 						'mcp'    => [
 							'label'       => hivepress()->translator->get_string( 'view_listing' ),
-							'description' => 'Gets a listing with all its fields in any status, except for listings in the trash. Related entries, such as the vendor or images, and selected options are returned as IDs.',
+							'description' => 'Gets a listing with all its fields in any status, except for listings in the trash. Related entries, such as images, and selected options are returned as IDs.',
 						],
 					],
 
@@ -274,7 +274,7 @@ final class Listing extends Controller {
 
 						'mcp'      => [
 							'label'        => hivepress()->translator->get_string( 'edit_listing' ),
-							'description'  => 'Updates only the provided listing fields. Setting `status` to `publish` approves a pending listing, which emails the owner if moderation is enabled. The category can\'t be changed, and fields specific to it aren\'t listed, but they can be set by their names as returned for the listing. Files, such as images, are managed with the attachment abilities.',
+							'description'  => 'Updates only the provided listing fields. Setting `status` to `publish` approves a pending listing, which emails the owner if moderation is enabled. The category can\'t be changed, and category-specific fields aren\'t listed, but they can be set by their names as returned for the listing. Files, such as images, are managed with the attachment abilities.',
 							'input_form'   => 'listing_update',
 
 							'input_schema' => [
