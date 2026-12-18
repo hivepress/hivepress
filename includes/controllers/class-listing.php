@@ -76,7 +76,7 @@ final class Listing extends Controller {
 
 						'mcp'    => [
 							'label'        => hivepress()->translator->get_string( 'search_listings' ),
-							'description'  => hivepress()->translator->get_string( 'searches_published_entries' ),
+							'description'  => hivepress()->translator->get_string( 'searches_entries' ),
 							'input_form'   => [ 'listing_search', 'listing_filter', 'listing_sort' ],
 
 							'input_schema' => [

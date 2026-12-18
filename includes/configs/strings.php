@@ -72,7 +72,7 @@ return [
 	'deletes_entry_permanently'                 => esc_html__( 'Deletes the entry permanently.', 'hivepress' ),
 	'moves_entry_to_trash'                      => esc_html__( 'Moves the entry to the trash.', 'hivepress' ),
 	'returns_entry_details'                     => esc_html__( 'Returns the entry details.', 'hivepress' ),
-	'searches_published_entries'                => esc_html__( 'Searches published entries by keywords, category and other parameters.', 'hivepress' ),
+	'searches_entries'                          => esc_html__( 'Searches entries by keywords, category, status and other parameters.', 'hivepress' ),
 	'updates_provided_fields'                   => esc_html__( 'Updates the provided fields, while other fields keep their values.', 'hivepress' ),
 	'time_in_seconds_since_midnight'            => esc_html__( 'Time in seconds since midnight.', 'hivepress' ),
 	'performance'                               => esc_html__( 'Performance', 'hivepress' ),
