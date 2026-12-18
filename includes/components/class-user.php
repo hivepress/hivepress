@@ -279,7 +279,14 @@ final class User extends Component {
 	 * @return array
 	 */
 	public function alter_register_form( $form ) {
+
+		// Get redirect URL.
+		$redirect = hivepress()->router->get_redirect_url();
+
 		if ( get_option( 'hp_user_verify_email' ) ) {
+			if ( ! $redirect && is_string( hp\get_array_value( $form, 'redirect' ) ) ) {
+				$redirect = $form['redirect'];
+			}
 
 			// Set form message.
 			$form['message']  = esc_html__( 'Please check your email to activate your account.', 'hivepress' );
@@ -289,9 +296,13 @@ final class User extends Component {
 			$form['fields']['_redirect'] = [
 				'type'         => 'url',
 				'display_type' => 'hidden',
-				'default'      => hp\get_array_value( $_GET, 'redirect' ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only sets the default redirect URL of the rendered form, nothing is saved.
+				'default'      => $redirect,
 				'_separate'    => true,
 			];
+		} elseif ( $redirect && is_string( hp\get_array_value( $form, 'redirect' ) ) ) {
+
+			// Set form redirect.
+			$form['redirect'] = $redirect;
 		}
 
 		// Add username field.
