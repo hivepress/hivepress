@@ -106,7 +106,7 @@ class Time extends Number {
 		return array_merge(
 			parent::get_schema(),
 			[
-				'description' => hivepress()->translator->get_string( 'time_in_seconds_since_midnight' ),
+				'description' => 'Time in seconds since midnight.',
 			]
 		);
 	}

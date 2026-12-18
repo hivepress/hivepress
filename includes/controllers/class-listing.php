@@ -76,19 +76,21 @@ final class Listing extends Controller {
 
 						'mcp'    => [
 							'label'        => hivepress()->translator->get_string( 'search_listings' ),
-							'description'  => hivepress()->translator->get_string( 'searches_entries' ),
+							'description'  => 'Searches listings by keywords, category, status and other filters. Use it to find listing IDs before viewing, editing or deleting listings. Results are paginated, so check `total_pages` and request the next `_page` if needed.',
 							'input_form'   => [ 'listing_search', 'listing_filter', 'listing_sort' ],
 
 							'input_schema' => [
 								'properties' => [
 									'_page'   => [
-										'type'    => 'integer',
-										'minimum' => 1,
+										'type'        => 'integer',
+										'minimum'     => 1,
+										'description' => 'Page number, starting from 1.',
 									],
 
 									'_status' => [
-										'type' => 'string',
-										'enum' => [ 'draft', 'pending', 'publish' ],
+										'type'        => 'string',
+										'enum'        => [ 'draft', 'pending', 'publish' ],
+										'description' => 'Listing status, `publish` by default.',
 									],
 								],
 							],
@@ -135,14 +137,15 @@ final class Listing extends Controller {
 
 						'mcp'      => [
 							'label'        => hivepress()->translator->get_string( 'add_listing' ),
-							'description'  => hivepress()->translator->get_string( 'creates_new_entry' ),
+							'description'  => 'Adds a listing with the provided category, title and other fields, owned by the current user. It\'s published right away, unless `status` is set to `draft` or `pending`.',
 							'input_form'   => 'listing_submit',
 
 							'input_schema' => [
 								'properties' => [
 									'status' => [
-										'type' => 'string',
-										'enum' => [ 'draft', 'pending', 'publish' ],
+										'type'        => 'string',
+										'enum'        => [ 'draft', 'pending', 'publish' ],
+										'description' => 'Listing status, `publish` by default.',
 									],
 								],
 							],
@@ -187,7 +190,7 @@ final class Listing extends Controller {
 
 						'mcp'    => [
 							'label'       => hivepress()->translator->get_string( 'view_listing' ),
-							'description' => hivepress()->translator->get_string( 'returns_entry_details' ),
+							'description' => 'Gets a listing by ID with all its fields, in any status except trashed.',
 						],
 					],
 
@@ -272,14 +275,15 @@ final class Listing extends Controller {
 
 						'mcp'      => [
 							'label'        => hivepress()->translator->get_string( 'edit_listing' ),
-							'description'  => hivepress()->translator->get_string( 'updates_provided_fields' ),
+							'description'  => 'Updates only the provided listing fields, while other fields keep their values. Setting `status` to `publish` approves a pending listing, and emails the owner if moderation is enabled. The category can\'t be changed.',
 							'input_form'   => 'listing_update',
 
 							'input_schema' => [
 								'properties' => [
 									'status' => [
-										'type' => 'string',
-										'enum' => [ 'draft', 'pending', 'publish' ],
+										'type'        => 'string',
+										'enum'        => [ 'draft', 'pending', 'publish' ],
+										'description' => 'Listing status, setting `publish` on a pending listing approves it.',
 									],
 								],
 							],
@@ -369,7 +373,7 @@ final class Listing extends Controller {
 
 						'mcp'      => [
 							'label'       => hivepress()->translator->get_string( 'delete_listing' ),
-							'description' => hivepress()->translator->get_string( 'moves_entry_to_trash' ),
+							'description' => 'Moves a listing to the trash. Deleting a pending listing rejects it, and emails the owner if moderation is enabled.',
 						],
 					],
 

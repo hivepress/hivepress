@@ -77,7 +77,7 @@ final class Attachment extends Controller {
 
 						'mcp'    => [
 							'label'       => hivepress()->translator->get_string( 'view_attachment' ),
-							'description' => hivepress()->translator->get_string( 'returns_entry_details' ),
+							'description' => 'Gets an attachment by ID with its file URL and the entry field it belongs to.',
 						],
 					],
 
@@ -131,26 +131,30 @@ final class Attachment extends Controller {
 
 						'mcp'      => [
 							'label'        => hivepress()->translator->get_string( 'upload_attachment' ),
-							'description'  => __( 'Uploads a file from the URL and attaches it to the entry field.', 'hivepress' ),
+							'description'  => 'Downloads a file from the URL and attaches it to an entry field, such as listing images. The field limits the file formats, size and number of files, and uploading to a single-file field replaces the current file. Requires the administrator role.',
 
 							'input_schema' => [
 								'properties' => [
 									'parent'       => [
-										'type'    => 'integer',
-										'minimum' => 1,
+										'type'        => 'integer',
+										'minimum'     => 1,
+										'description' => 'Entry ID.',
 									],
 
 									'parent_model' => [
-										'type' => 'string',
+										'type'        => 'string',
+										'description' => 'Entry type, such as `listing`, `vendor` or `user`.',
 									],
 
 									'parent_field' => [
-										'type' => 'string',
+										'type'        => 'string',
+										'description' => 'Entry field name, such as `images` or `image`.',
 									],
 
 									'url'          => [
-										'type'   => 'string',
-										'format' => 'uri',
+										'type'        => 'string',
+										'format'      => 'uri',
+										'description' => 'File URL.',
 									],
 								],
 
@@ -195,23 +199,26 @@ final class Attachment extends Controller {
 
 						'mcp'      => [
 							'label'        => hivepress()->translator->get_string( 'update_attachment' ),
-							'description'  => hivepress()->translator->get_string( 'updates_provided_fields' ),
+							'description'  => 'Updates the sort order, title or alternative text of an attachment, while other fields keep their values.',
 
 							'input_schema' => [
 								'properties' => [
 									'sort_order' => [
-										'type'    => 'integer',
-										'minimum' => 0,
+										'type'        => 'integer',
+										'minimum'     => 0,
+										'description' => 'Sort order, starting from 0.',
 									],
 
 									'title'      => [
-										'type'      => 'string',
-										'maxLength' => 256,
+										'type'        => 'string',
+										'maxLength'   => 256,
+										'description' => 'File title.',
 									],
 
 									'alt_text'   => [
-										'type'      => 'string',
-										'maxLength' => 256,
+										'type'        => 'string',
+										'maxLength'   => 256,
+										'description' => 'Alternative text of the image.',
 									],
 								],
 							],
@@ -237,7 +244,7 @@ final class Attachment extends Controller {
 
 						'mcp'      => [
 							'label'       => hivepress()->translator->get_string( 'delete_attachment' ),
-							'description' => hivepress()->translator->get_string( 'deletes_entry_permanently' ),
+							'description' => 'Permanently deletes an attachment. The only file of a required single-file field can\'t be deleted, so upload a replacement instead.',
 						],
 					],
 				],
