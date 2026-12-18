@@ -76,21 +76,20 @@ final class Listing extends Controller {
 
 						'mcp'    => [
 							'label'        => hivepress()->translator->get_string( 'search_listings' ),
-							'description'  => 'Searches listings by keywords, category, status and other filters. Use it to find listing IDs before viewing, editing or deleting listings. Results are paginated, so check `total_pages` and request the next `_page` if needed.',
+							'description'  => 'Searches listings and returns their fields, with the `total` and `total_pages` numbers. Listings are the main site entries, such as businesses, jobs or properties, and each listing belongs to a category that may add its own fields. Only the fields shared by all categories can be used for searching, and searching in a category includes its subcategories.',
 							'input_form'   => [ 'listing_search', 'listing_filter', 'listing_sort' ],
 
 							'input_schema' => [
 								'properties' => [
 									'_page'   => [
-										'type'        => 'integer',
-										'minimum'     => 1,
-										'description' => 'Page number, starting from 1.',
+										'type'    => 'integer',
+										'minimum' => 1,
 									],
 
 									'_status' => [
-										'type'        => 'string',
-										'enum'        => [ 'draft', 'pending', 'publish' ],
-										'description' => 'Listing status, `publish` by default.',
+										'type'    => 'string',
+										'enum'    => [ 'draft', 'pending', 'publish' ],
+										'default' => 'publish',
 									],
 								],
 							],
@@ -137,15 +136,15 @@ final class Listing extends Controller {
 
 						'mcp'      => [
 							'label'        => hivepress()->translator->get_string( 'add_listing' ),
-							'description'  => 'Adds a listing with the provided category, title and other fields, owned by the current user. It\'s published right away, unless `status` is set to `draft` or `pending`.',
+							'description'  => 'Adds a listing owned by the current user. Fields specific to some categories aren\'t listed, but they can be set by their names as returned for listings of the same category. Files, such as images, can be uploaded with the attachment upload ability after the listing is added.',
 							'input_form'   => 'listing_submit',
 
 							'input_schema' => [
 								'properties' => [
 									'status' => [
-										'type'        => 'string',
-										'enum'        => [ 'draft', 'pending', 'publish' ],
-										'description' => 'Listing status, `publish` by default.',
+										'type'    => 'string',
+										'enum'    => [ 'draft', 'pending', 'publish' ],
+										'default' => 'publish',
 									],
 								],
 							],
@@ -190,7 +189,7 @@ final class Listing extends Controller {
 
 						'mcp'    => [
 							'label'       => hivepress()->translator->get_string( 'view_listing' ),
-							'description' => 'Gets a listing by ID with all its fields, in any status except trashed.',
+							'description' => 'Gets a listing with all its fields in any status, except for listings in the trash. Related entries, such as the vendor or images, and selected options are returned as IDs.',
 						],
 					],
 
@@ -275,15 +274,14 @@ final class Listing extends Controller {
 
 						'mcp'      => [
 							'label'        => hivepress()->translator->get_string( 'edit_listing' ),
-							'description'  => 'Updates only the provided listing fields, while other fields keep their values. Setting `status` to `publish` approves a pending listing, and emails the owner if moderation is enabled. The category can\'t be changed.',
+							'description'  => 'Updates only the provided listing fields. Setting `status` to `publish` approves a pending listing, which emails the owner if moderation is enabled. The category can\'t be changed, and fields specific to it aren\'t listed, but they can be set by their names as returned for the listing. Files, such as images, are managed with the attachment abilities.',
 							'input_form'   => 'listing_update',
 
 							'input_schema' => [
 								'properties' => [
 									'status' => [
-										'type'        => 'string',
-										'enum'        => [ 'draft', 'pending', 'publish' ],
-										'description' => 'Listing status, setting `publish` on a pending listing approves it.',
+										'type' => 'string',
+										'enum' => [ 'draft', 'pending', 'publish' ],
 									],
 								],
 							],
@@ -373,7 +371,7 @@ final class Listing extends Controller {
 
 						'mcp'      => [
 							'label'       => hivepress()->translator->get_string( 'delete_listing' ),
-							'description' => 'Moves a listing to the trash. Deleting a pending listing rejects it, and emails the owner if moderation is enabled.',
+							'description' => 'Moves a listing to the trash, from where it can be restored only in the WordPress dashboard. Deleting a pending listing rejects it, which emails the owner if moderation is enabled.',
 						],
 					],
 
