@@ -113,6 +113,33 @@ final class User extends Component {
 	}
 
 	/**
+	 * Checks if user is verified.
+	 *
+	 * @param int $user_id User ID.
+	 * @return bool
+	 */
+	public function is_verified( $user_id ) {
+		return ! get_user_meta( $user_id, 'hp_email_verify_key', true ) || get_user_meta( $user_id, 'hp_email_verify_address', true );
+	}
+
+	/**
+	 * Sets user as verified.
+	 *
+	 * @param int $user_id User ID.
+	 */
+	public function set_verified( $user_id ) {
+		if ( $this->is_verified( $user_id ) ) {
+			return;
+		}
+
+		// Delete verification key.
+		delete_user_meta( $user_id, 'hp_email_verify_key' );
+
+		// Verify user.
+		do_action( 'hivepress/v1/models/user/verify', $user_id, [] );
+	}
+
+	/**
 	 * Registers user.
 	 *
 	 * @param int   $user_id User ID.
@@ -177,7 +204,7 @@ final class User extends Component {
 	public function login_user( $user ) {
 
 		// Check email verification.
-		if ( get_option( 'hp_user_verify_email' ) && hp\is_class_instance( $user, 'WP_User' ) && $user->hp_email_verify_key ) {
+		if ( get_option( 'hp_user_verify_email' ) && hp\is_class_instance( $user, 'WP_User' ) && ! $this->is_verified( $user->ID ) ) {
 			return new \WP_Error( 'email_not_verified', esc_html__( 'Please check your email to activate your account.', 'hivepress' ) );
 		}
 
@@ -394,7 +421,7 @@ final class User extends Component {
 	 * @param int    $user_id User ID.
 	 */
 	public function render_admin_columns( $output, $column, $user_id ) {
-		if ( 'verified' === $column && get_user_meta( $user_id, 'hp_email_verify_key', true ) ) {
+		if ( 'verified' === $column && ! $this->is_verified( $user_id ) ) {
 			$output = '<div class="hp-status hp-status--draft"><span>' . esc_html_x( 'Unverified', 'user', 'hivepress' ) . '</span></div>';
 		}
 
@@ -421,7 +448,7 @@ final class User extends Component {
 			$user_id = get_current_user_id();
 		}
 
-		if ( get_user_meta( $user_id, 'hp_email_verify_key', true ) ) {
+		if ( ! $this->is_verified( $user_id ) ) {
 			$meta_box['fields']['email_verified'] = [
 				'caption' => esc_html__( 'Confirm the email verification', 'hivepress' ),
 				'type'    => 'checkbox',
@@ -444,16 +471,11 @@ final class User extends Component {
 			return;
 		}
 
-		// Delete verification key.
-		if ( hp\get_array_value( $_POST, 'hp_email_verified' ) && get_user_meta( $user_id, 'hp_email_verify_key', true ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by WordPress in user-edit.php before saving the profile.
+		// Verify user.
+		if ( hp\get_array_value( $_POST, 'hp_email_verified' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by WordPress in user-edit.php before saving the profile.
 			delete_user_meta( $user_id, 'hp_email_verified' );
-			delete_user_meta( $user_id, 'hp_email_verify_key' );
 
-			if ( ! get_user_meta( $user_id, 'hp_email_verify_address', true ) ) {
-
-				// Verify user.
-				do_action( 'hivepress/v1/models/user/verify', $user_id, [] );
-			}
+			$this->set_verified( $user_id );
 		}
 	}
 

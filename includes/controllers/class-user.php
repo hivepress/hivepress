@@ -537,7 +537,7 @@ final class User extends Controller {
 		}
 
 		// Check email key.
-		if ( get_option( 'hp_user_verify_email' ) && $user_object->hp_email_verify_key ) {
+		if ( get_option( 'hp_user_verify_email' ) && ! hivepress()->user->is_verified( $user_object->ID ) ) {
 			return hp\rest_error( 401, esc_html__( 'Please check your email to activate your account.', 'hivepress' ) );
 		}
 
@@ -608,7 +608,7 @@ final class User extends Controller {
 		$user = Models\User::query()->get_by_id( $user_object );
 
 		// Check email key.
-		if ( get_option( 'hp_user_verify_email' ) && $user_object->hp_email_verify_key ) {
+		if ( get_option( 'hp_user_verify_email' ) && ! hivepress()->user->is_verified( $user_object->ID ) ) {
 			return hp\rest_error( 401, esc_html__( 'Please check your email to activate your account.', 'hivepress' ) );
 		}
 
@@ -744,7 +744,14 @@ final class User extends Controller {
 		}
 
 		// Check email.
-		if ( get_option( 'hp_user_verify_email' ) && $form->get_value( 'email' ) !== $user->get_email() ) {
+		$message = null;
+
+		if ( get_option( 'hp_user_verify_email' ) && get_current_user_id() === $user->get_id() && $form->get_value( 'email' ) !== $user->get_email() ) {
+
+			// Check verification.
+			if ( ! hivepress()->user->is_verified( $user->get_id() ) ) {
+				return hp\rest_error( 403, esc_html__( 'Please check your email to activate your account.', 'hivepress' ) );
+			}
 
 			// Set email key.
 			$email_key = md5( $form->get_value( 'email' ) . time() . wp_rand() );
@@ -773,6 +780,9 @@ final class User extends Controller {
 
 			// Set old email.
 			$form->set_value( 'email', $user->get_email() );
+
+			// Set message.
+			$message = __( 'Please check your email to verify the new address.', 'hivepress' );
 		}
 
 		// Update user.
@@ -784,9 +794,12 @@ final class User extends Controller {
 
 		return hp\rest_response(
 			200,
-			[
-				'id' => $user->get_id(),
-			]
+			array_filter(
+				[
+					'id'      => $user->get_id(),
+					'message' => $message,
+				]
+			)
 		);
 	}
 
@@ -979,6 +992,11 @@ final class User extends Controller {
 			return true;
 		}
 
+		// Check authentication.
+		if ( $user->hp_email_verify_address && get_current_user_id() !== $user->ID ) {
+			return is_user_logged_in() ? true : hivepress()->router->get_return_url( 'user_login_page' );
+		}
+
 		// Delete email key.
 		if ( ! delete_user_meta( $user->ID, 'hp_email_verify_key', $email_key ) ) {
 			return true;
@@ -1116,7 +1134,7 @@ final class User extends Controller {
 			wp_die( esc_html__( 'No users found.', 'hivepress' ) );
 		}
 
-		if ( get_option( 'hp_user_verify_email' ) && get_user_meta( $user->get_id(), 'hp_email_verify_key', true ) ) {
+		if ( get_option( 'hp_user_verify_email' ) && ! hivepress()->user->is_verified( $user->get_id() ) ) {
 			return true;
 		}
 
