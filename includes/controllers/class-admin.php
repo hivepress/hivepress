@@ -85,7 +85,7 @@ final class Admin extends Controller {
 
 						'mcp'    => [
 							'label'       => hivepress()->translator->get_string( 'settings' ),
-							'description' => __( 'Returns the current settings.', 'hivepress' ),
+							'description' => 'Gets the current HivePress settings by name, except for integration settings such as API keys. Available only to administrators.',
 						],
 					],
 
@@ -122,7 +122,7 @@ final class Admin extends Controller {
 
 						'mcp'    => [
 							'label'       => __( 'Update Settings', 'hivepress' ),
-							'description' => hivepress()->translator->get_string( 'updates_provided_fields' ),
+							'description' => 'Updates only the provided HivePress settings. If any value is invalid, nothing is saved. Available only to administrators.',
 							'input_form'  => 'settings_update',
 						],
 					],

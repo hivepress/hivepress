@@ -26,7 +26,7 @@ class MCP_Button extends Button {
 		$args = hp\merge_arrays(
 			[
 				'display_type' => 'button',
-				'caption'      => esc_html__( 'Generate Key', 'hivepress' ),
+				'caption'      => esc_html__( 'Generate Credentials', 'hivepress' ),
 			],
 			$args
 		);

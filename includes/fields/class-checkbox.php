@@ -147,7 +147,7 @@ class Checkbox extends Field {
 	 */
 	protected function sanitize() {
 		if ( is_bool( $this->check_value ) ) {
-			$this->value = boolval( $this->value );
+			$this->value = boolval( $this->value ) && 'false' !== strtolower( $this->value );
 		} else {
 			$this->value = sanitize_text_field( $this->value );
 		}

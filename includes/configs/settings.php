@@ -513,7 +513,7 @@ return [
 					],
 
 					'mcp_url'           => [
-						'label'    => esc_html__( 'Server URL', 'hivepress' ),
+						'label'    => hivepress()->translator->get_string( 'url' ),
 						'type'     => 'url',
 						'default'  => rest_url( 'mcp/mcp-adapter-default-server' ),
 						'readonly' => true,
@@ -522,8 +522,9 @@ return [
 					],
 
 					'mcp_key'           => [
-						'label'       => hivepress()->translator->get_string( 'api_key' ),
-						'description' => esc_html__( 'The key gives AI agents the same access as your account and is shown only once. Generating a new key revokes the previous one.', 'hivepress' ),
+						'label'       => esc_html__( 'Credentials', 'hivepress' ),
+						/* translators: %s: profile URL. */
+						'description' => sprintf( hp\sanitize_html( __( 'Credentials give AI agents access via your account and are shown only once. Generating again replaces them, or you can revoke them in <a href="%s" target="_blank">your profile</a>.', 'hivepress' ) ), esc_url( admin_url( 'profile.php#application-passwords-section' ) ) ),
 						'type'        => 'mcp_button',
 						'readonly'    => true,
 						'_parent'     => 'enable_mcp',

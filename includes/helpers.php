@@ -67,6 +67,10 @@ function unprefix( $names ) {
 function get_array_value( $array, $key, $default = null ) {
 	$value = $default;
 
+	if ( is_null( $key ) ) {
+		$key = '';
+	}
+
 	if ( is_array( $array ) && isset( $array[ $key ] ) ) {
 		$value = $array[ $key ];
 	}
