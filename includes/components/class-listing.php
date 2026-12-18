@@ -389,11 +389,15 @@ final class Listing extends Component {
 
 		foreach ( $term_taxonomy_ids as $term_taxonomy_id ) {
 
-			// Get term ID.
-			$term_id = get_term_by( 'term_taxonomy_id', $term_taxonomy_id )->term_id;
+			// Get term.
+			$term = get_term_by( 'term_taxonomy_id', $term_taxonomy_id );
+
+			if ( ! $term ) {
+				continue;
+			}
 
 			// Get parent term IDs.
-			$parent_term_ids = array_merge( [ $term_id ], get_ancestors( $term_id, 'hp_listing_category', 'taxonomy' ) );
+			$parent_term_ids = array_merge( [ $term->term_id ], get_ancestors( $term->term_id, 'hp_listing_category', 'taxonomy' ) );
 
 			foreach ( $parent_term_ids as $parent_term_id ) {
 
