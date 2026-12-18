@@ -1457,7 +1457,9 @@ var hivepress = {
 							}
 
 							if (response == null || (xhr.status < 400 && response.hasOwnProperty('data'))) {
-								if (form.data('message') && ![202, 307].includes(xhr.status)) {
+								if (response && response.data && response.data.message) {
+									messageContainer.addClass(messageClass + '--success').html($('<div />').text(response.data.message)).show();
+								} else if (form.data('message') && ![202, 307].includes(xhr.status)) {
 									messageContainer.addClass(messageClass + '--success').html('<div>' + form.data('message') + '</div>').show();
 								}
 
