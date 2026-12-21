@@ -33,14 +33,14 @@ return [
 	],
 
 	'template' => [
-		'public'          => false,
-		'show_ui'         => true,
-		'show_in_rest'    => true,
-		'show_in_menu'    => 'hp_settings',
-		'supports'        => [ 'title', 'editor' ],
-		'capability_type' => 'page',
+		'public'       => false,
+		'show_ui'      => true,
+		'show_in_rest' => true,
+		'show_in_menu' => 'hp_settings',
+		'supports'     => [ 'title', 'editor' ],
+		'_capability'  => 'edit_theme_options',
 
-		'labels'          => [
+		'labels'       => [
 			'name'               => esc_html__( 'Templates', 'hivepress' ),
 			'singular_name'      => esc_html__( 'Template', 'hivepress' ),
 			'add_new'            => esc_html_x( 'Add New', 'template', 'hivepress' ),
