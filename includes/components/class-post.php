@@ -27,6 +27,9 @@ final class Post extends Component {
 		// Register post types.
 		add_action( 'init', [ $this, 'register_post_types' ] );
 
+		// Restrict REST access.
+		add_filter( 'rest_request_before_callbacks', [ $this, 'restrict_rest_access' ], 10, 3 );
+
 		// Alter allowed HTML.
 		add_filter( 'wp_kses_allowed_html', [ $this, 'alter_allowed_html' ], 10, 2 );
 
@@ -95,6 +98,35 @@ final class Post extends Component {
 
 			register_post_type( hp\prefix( $type ), $args );
 		}
+	}
+
+	/**
+	 * Restricts REST access.
+	 *
+	 * @param mixed           $response Response.
+	 * @param array           $handler Route handler.
+	 * @param WP_REST_Request $request REST request.
+	 * @return mixed
+	 */
+	public function restrict_rest_access( $response, $handler, $request ) {
+		foreach ( array_keys( hivepress()->get_config( 'post_types' ) ) as $type ) {
+
+			// Get post type.
+			$post_type = get_post_type_object( hp\prefix( $type ) );
+
+			if ( ! $post_type || $post_type->public || ! $post_type->show_in_rest ) {
+				continue;
+			}
+
+			// Get route.
+			$route = '/' . ( empty( $post_type->rest_namespace ) ? 'wp/v2' : $post_type->rest_namespace ) . '/' . ( empty( $post_type->rest_base ) ? $post_type->name : $post_type->rest_base );
+
+			if ( ! current_user_can( $post_type->cap->edit_posts ) && preg_match( '@^' . preg_quote( $route, '@' ) . '(/|$)@i', $request->get_route() ) ) {
+				return new \WP_Error( 'rest_forbidden', '', [ 'status' => 403 ] );
+			}
+		}
+
+		return $response;
 	}
 
 	/**
