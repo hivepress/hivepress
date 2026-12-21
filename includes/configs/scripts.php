@@ -28,6 +28,7 @@ return [
 	'fancybox'               => [
 		'handle' => 'fancybox',
 		'src'    => hivepress()->get_url() . '/assets/vendor/@fancyapps/fancybox/dist/jquery.fancybox.min.js',
+		'inline' => 'jQuery.fancybox.defaults.hash=false;jQuery(document).off("click.fb-start");',
 		'scope'  => [ 'frontend', 'backend' ],
 	],
 
