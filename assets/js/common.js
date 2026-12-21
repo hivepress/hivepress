@@ -360,7 +360,7 @@ var hivepress = {
 		// Select
 		container.find(hivepress.getSelector('select')).each(function () {
 			var field = $(this),
-				rangeIDs = [],
+				rangeOptions = [],
 				settings = {
 					width: '100%',
 					dropdownAutoWidth: false,
@@ -470,8 +470,8 @@ var hivepress = {
 
 							if (field.data('mode') === 'range') {
 								if (!params.term) {
-									rangeIDs = (params.page > 1 ? rangeIDs : []).concat($.map(results, function (result) {
-										return result.id;
+									rangeOptions = (params.page > 1 ? rangeOptions : []).concat($.grep(results, function (result) {
+										return result.range !== false;
 									}));
 								}
 
@@ -563,15 +563,23 @@ var hivepress = {
 				});
 
 				field.on('select2:selecting select2:unselecting', function (e) {
-					var optionIDs = rangeIDs;
+					var options = rangeOptions;
 
 					if (!field.data('source')) {
-						optionIDs = field.find('option').map(function () {
-							return this.value;
+						options = field.find('option').map(function () {
+							return {
+								id: this.value,
+								text: this.text,
+								disabled: this.disabled,
+							};
 						}).get();
 					}
 
-					var values = field.val() || [],
+					var optionIDs = options.map(function (option) {
+							return option.id;
+						}),
+						minValues = parseInt(field.data('min-values')) || 1,
+						values = field.val() || [],
 						currentIndex = optionIDs.indexOf(String(e.params.args.data.id)),
 						indexes = $.map(values, function (value) {
 							var index = optionIDs.indexOf(value);
@@ -585,13 +593,61 @@ var hivepress = {
 						isRange = indexes.length === values.length && lastIndex - firstIndex === indexes.length - 1;
 
 					if (e.type === 'select2:selecting') {
-						if (values.length && !(isRange && currentIndex >= 0 && (currentIndex === firstIndex - 1 || currentIndex === lastIndex + 1))) {
-							field.val(null);
+						var startIndex = null,
+							endIndex = null;
+
+						if (values.length && isRange && currentIndex >= 0 && (currentIndex === firstIndex - 1 || currentIndex === lastIndex + 1)) {
+							startIndex = Math.min(currentIndex, firstIndex);
+							endIndex = Math.max(currentIndex, lastIndex);
+						} else if (currentIndex >= 0 && minValues > 1) {
+							for (var index = currentIndex; index >= 0 && index > currentIndex - minValues; index--) {
+								if (index + minValues <= options.length &&!options.slice(index, index + minValues).some(function (option) {
+									return option.disabled;
+								})) {
+									startIndex = index;
+									endIndex = index + minValues - 1;
+
+									break;
+								}
+							}
+
+							if (startIndex === null) {
+								e.preventDefault();
+
+								return;
+							}
 						}
-					} else if (isRange && currentIndex > firstIndex && currentIndex < lastIndex) {
-						field.val($.map(indexes, function (index) {
-							return index <= currentIndex ? optionIDs[index] : null;
-						}));
+
+						field.val(null);
+
+						if (startIndex !== null) {
+							$.each(options.slice(startIndex, endIndex + 1), function (index, option) {
+								var element = field.find('option').filter(function () {
+									return this.value === option.id;
+								});
+
+								if (!element.length) {
+									element = $(new Option(option.text, option.id));
+								}
+
+								if (field.data('source')) {
+									field.append(element);
+								}
+
+								element.prop('selected', true);
+							});
+						}
+					} else if (isRange) {
+						var isMiddle = currentIndex > firstIndex && currentIndex < lastIndex,
+							count = isMiddle ? currentIndex - firstIndex : indexes.length - 1;
+
+						if (minValues > 1 && count < minValues) {
+							field.val(null);
+						} else if (isMiddle) {
+							field.val($.map(indexes, function (index) {
+								return index <= currentIndex ? optionIDs[index] : null;
+							}));
+						}
 					}
 				});
 			}
