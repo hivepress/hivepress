@@ -33,6 +33,9 @@ final class Post extends Component {
 		// Alter allowed HTML.
 		add_filter( 'wp_kses_allowed_html', [ $this, 'alter_allowed_html' ], 10, 2 );
 
+		// Sanitize embed HTML.
+		add_filter( 'embed_oembed_html', [ $this, 'sanitize_embed_html' ], 10, 4 );
+
 		if ( ! is_admin() ) {
 
 			// Set password template.
@@ -168,6 +171,23 @@ final class Post extends Component {
 		}
 
 		return $tags;
+	}
+
+	/**
+	 * Sanitizes embed HTML.
+	 *
+	 * @param string $html Embed HTML.
+	 * @param string $url Embed URL.
+	 * @param array  $attributes Embed attributes.
+	 * @param int    $post_id Post ID.
+	 * @return string
+	 */
+	public function sanitize_embed_html( $html, $url = '', $attributes = [], $post_id = null ) {
+		if ( $post_id && ! has_filter( 'embed_oembed_html', 'HivePress\Helpers\strip_html_comments' ) && strpos( (string) get_post_type( $post_id ), 'hp_' ) === 0 ) {
+			$html = hp\encode_shortcodes( hp\strip_html_comments( $html ) );
+		}
+
+		return $html;
 	}
 
 	/**

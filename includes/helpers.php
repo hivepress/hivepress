@@ -671,3 +671,13 @@ function decode_shortcodes( $text ) {
 		]
 	);
 }
+
+/**
+ * Strips HTML comments.
+ *
+ * @param string $html HTML to be stripped.
+ * @return string
+ */
+function strip_html_comments( $html ) {
+	return str_replace( '<!--', '&lt;!--', (string) preg_replace( '/<!--.*?(?:-->|\z)/s', '', (string) $html ) );
+}

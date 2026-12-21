@@ -58,7 +58,13 @@ class Embed extends URL {
 		global $wp_embed;
 
 		if ( ! is_null( $this->value ) ) {
+
+			// Sanitize embeds.
+			add_filter( 'embed_oembed_html', 'HivePress\Helpers\strip_html_comments' );
+
 			$embed = $wp_embed->shortcode( [], $this->value );
+
+			remove_filter( 'embed_oembed_html', 'HivePress\Helpers\strip_html_comments' );
 
 			if ( $embed ) {
 
