@@ -71,6 +71,28 @@ final class Post extends Component {
 	 */
 	public function register_post_types() {
 		foreach ( hivepress()->get_config( 'post_types' ) as $type => $args ) {
+			if ( isset( $args['_capability'] ) ) {
+
+				// Set capabilities.
+				$args['capabilities'] = array_fill_keys(
+					[
+						'edit_post',
+						'read_post',
+						'delete_post',
+						'edit_posts',
+						'edit_others_posts',
+						'delete_posts',
+						'publish_posts',
+						'read_private_posts',
+					],
+					$args['_capability']
+				);
+
+				$args['map_meta_cap'] = false;
+
+				unset( $args['_capability'] );
+			}
+
 			register_post_type( hp\prefix( $type ), $args );
 		}
 	}
