@@ -213,6 +213,11 @@ final class Asset extends Component {
 		foreach ( $scripts as $script ) {
 			wp_enqueue_script( $script['handle'], $script['src'], hp\get_array_value( $script, 'deps', [] ), hp\get_array_value( $script, 'version', hivepress()->get_version() ), hp\get_array_value( $script, 'in_footer', true ) );
 
+			// Add inline script.
+			if ( isset( $script['inline'] ) ) {
+				wp_add_inline_script( $script['handle'], $script['inline'] );
+			}
+
 			// Add script data.
 			if ( isset( $script['data'] ) ) {
 				wp_localize_script( $script['handle'], lcfirst( str_replace( ' ', '', ucwords( str_replace( '-', ' ', $script['handle'] ) ) ) ) . 'Data', $script['data'] );
