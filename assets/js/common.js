@@ -651,6 +651,12 @@ var hivepress = {
 						}
 					}
 				});
+
+				field.on('select2:select', function (e) {
+					if (e.params.data.range === false) {
+						field.select2('close');
+					}
+				});
 			}
 
 			field.on('select2:select', function () {
