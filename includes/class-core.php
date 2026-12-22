@@ -247,7 +247,7 @@ final class Core {
 			$path    = '/vendor/hivepress/hivepress-updates';
 			$version = null;
 
-			foreach ( $extensions as $dir ) {
+			foreach ( array_merge( $extensions, [ get_template_directory() ] ) as $dir ) {
 				$filepath = $dir . $path . '/hivepress-updates.php';
 
 				if ( file_exists( $filepath ) ) {
