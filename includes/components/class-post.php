@@ -30,6 +30,9 @@ final class Post extends Component {
 		// Restrict REST access.
 		add_filter( 'rest_request_before_callbacks', [ $this, 'restrict_rest_access' ], 10, 3 );
 
+		// Restrict XML-RPC access.
+		add_filter( 'xmlrpc_allow_post_type_writes', [ $this, 'restrict_xmlrpc_access' ], 10, 2 );
+
 		// Alter allowed HTML.
 		add_filter( 'wp_kses_allowed_html', [ $this, 'alter_allowed_html' ], 10, 2 );
 
@@ -130,6 +133,21 @@ final class Post extends Component {
 		}
 
 		return $response;
+	}
+
+	/**
+	 * Restricts XML-RPC access.
+	 *
+	 * @param bool         $allowed Whether writes are allowed.
+	 * @param WP_Post_Type $post_type Post type object.
+	 * @return bool
+	 */
+	public function restrict_xmlrpc_access( $allowed, $post_type ) {
+		if ( in_array( $post_type->name, hp\prefix( array_keys( hivepress()->get_config( 'post_types' ) ) ), true ) ) {
+			return false;
+		}
+
+		return $allowed;
 	}
 
 	/**
