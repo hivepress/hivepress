@@ -203,20 +203,7 @@ final class Post extends Component {
 	 * @return string
 	 */
 	public function sanitize_embed_html( $html, $url = '', $attributes = [], $post_id = null ) {
-
-		// Check context.
-		$is_field = has_filter( 'embed_oembed_html', 'HivePress\Helpers\strip_html_comments' );
-
-		if ( ! $is_field && ( ! $post_id || strpos( (string) get_post_type( $post_id ), 'hp_' ) !== 0 ) ) {
-			return $html;
-		}
-
-		// Check provider.
-		if ( $url && ! _wp_oembed_get_object()->get_provider( $url, [ 'discover' => false ] ) && wp_parse_url( $url, PHP_URL_HOST ) !== wp_parse_url( home_url(), PHP_URL_HOST ) ) {
-			return $GLOBALS['wp_embed']->maybe_make_link( $url );
-		}
-
-		if ( ! $is_field ) {
+		if ( $post_id && ! has_filter( 'embed_oembed_html', 'HivePress\Helpers\strip_html_comments' ) && strpos( (string) get_post_type( $post_id ), 'hp_' ) === 0 ) {
 			$html = hp\encode_shortcodes( hp\strip_html_comments( $html ) );
 		}
 
