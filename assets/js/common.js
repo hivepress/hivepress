@@ -194,7 +194,7 @@ var hivepress = {
 
 			image.on('click', function () {
 				if (hivepress.isSafeURL(image.data('zoom'))) {
-					$.fancybox.open({ src: image.data('zoom') }, {
+					$.fancybox.open({ src: new URL(image.data('zoom'), window.location.href).href }, {
 						buttons: ['close'],
 					});
 				}
