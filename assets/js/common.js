@@ -393,7 +393,7 @@ var hivepress = {
 		});
 
 		// Select
-		container.find(hivepress.getSelector('select')).each(function () {
+		container.find('select' + hivepress.getSelector('select')).each(function () {
 			var field = $(this),
 				rangeOptions = [],
 				settings = {
@@ -984,7 +984,7 @@ var hivepress = {
 
 					$.each(ranges, function (index, range) {
 						if (range.start <= time && time < range.end) {
-							dayElem.innerHTML += '<span class="flatpickr-day-label">' + range.label + '</span>';
+							$('<span class="flatpickr-day-label" />').text(new DOMParser().parseFromString(range.label, 'text/html').body.textContent).appendTo(dayElem);
 							dayElem.className += ' flatpickr-status';
 
 							if (range.hasOwnProperty('status')) {
@@ -1209,7 +1209,7 @@ var hivepress = {
 		});
 
 		// File upload
-		container.find(hivepress.getSelector('file-upload')).each(function () {
+		container.find('input[type=file]' + hivepress.getSelector('file-upload')).each(function () {
 			var field = $(this),
 				container = field.parents('[data-model]:first'),
 				submitButton = field.closest('form').find(':submit'),
