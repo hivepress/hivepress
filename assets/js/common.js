@@ -639,14 +639,14 @@ var hivepress = {
 						}
 					} else if (isRange) {
 						var isMiddle = currentIndex > firstIndex && currentIndex < lastIndex,
-							isEnd = isMiddle && currentIndex - firstIndex < minValues && lastIndex - currentIndex >= minValues,
-							count = isMiddle ? (isEnd ? lastIndex - currentIndex : currentIndex - firstIndex) : indexes.length - 1;
+							isAfter = isMiddle && currentIndex - firstIndex < minValues && lastIndex - currentIndex >= minValues,
+							count = isMiddle ? (isAfter ? lastIndex - currentIndex : currentIndex - firstIndex) : indexes.length - 1;
 
 						if (count < minValues) {
 							field.val(null);
 						} else if (isMiddle) {
 							field.val($.map(indexes, function (index) {
-								return (isEnd ? index >= currentIndex : index <= currentIndex) ? optionIDs[index] : null;
+								return (isAfter ? index >= currentIndex : index <= currentIndex) ? optionIDs[index] : null;
 							}));
 						}
 					}
