@@ -244,13 +244,22 @@ final class Core {
 
 		// Add updater if available.
 		if ( ! isset( $extensions['updates'] ) ) {
-			$path = '/vendor/hivepress/hivepress-updates';
+			$path    = '/vendor/hivepress/hivepress-updates';
+			$version = null;
 
 			foreach ( $extensions as $dir ) {
-				if ( file_exists( $dir . $path . '/hivepress-updates.php' ) ) {
-					$extensions['updates'] = $dir . $path;
+				$filepath = $dir . $path . '/hivepress-updates.php';
 
-					break;
+				if ( file_exists( $filepath ) ) {
+
+					// Get updater version.
+					$filedata = get_file_data( $filepath, [ 'version' => 'Version' ] );
+
+					if ( is_null( $version ) || version_compare( $filedata['version'], $version, '>' ) ) {
+						$extensions['updates'] = $dir . $path;
+
+						$version = $filedata['version'];
+					}
 				}
 			}
 		}
