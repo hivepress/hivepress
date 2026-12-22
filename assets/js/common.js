@@ -601,7 +601,7 @@ var hivepress = {
 							endIndex = Math.max(currentIndex, lastIndex);
 						} else if (currentIndex >= 0 && minValues > 1) {
 							for (var index = currentIndex; index >= 0 && index > currentIndex - minValues; index--) {
-								if (index + minValues <= options.length &&!options.slice(index, index + minValues).some(function (option) {
+								if (index + minValues <= options.length && !options.slice(index, index + minValues).some(function (option) {
 									return option.disabled;
 								})) {
 									startIndex = index;
@@ -642,7 +642,7 @@ var hivepress = {
 							isEnd = isMiddle && currentIndex - firstIndex < minValues && lastIndex - currentIndex >= minValues,
 							count = isMiddle ? (isEnd ? lastIndex - currentIndex : currentIndex - firstIndex) : indexes.length - 1;
 
-						if (minValues > 1 && count < minValues) {
+						if (count < minValues) {
 							field.val(null);
 						} else if (isMiddle) {
 							field.val($.map(indexes, function (index) {
