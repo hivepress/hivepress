@@ -564,14 +564,6 @@ return [
 						'type'        => 'checkbox',
 						'_order'      => 10,
 					],
-
-					'hivepress_license_key'    => [
-						'label'       => esc_html__( 'License Keys', 'hivepress' ),
-						'description' => esc_html__( 'Please enter the license keys for purchased themes and extensions, each key on a new line.', 'hivepress' ),
-						'type'        => 'textarea',
-						'max_length'  => 2048,
-						'_order'      => 20,
-					],
 				],
 			],
 		],
