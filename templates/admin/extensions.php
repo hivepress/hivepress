@@ -34,10 +34,10 @@ defined( 'ABSPATH' ) || exit;
 								<li>
 									<?php
 									if ( 'install' === $extension['status'] ) :
-										if ( isset( $extension['price'] ) ) :
+										if ( isset( $extension['price'] ) && empty( $extension['purchased'] ) ) :
 											?>
 											<a href="<?php echo esc_url( $extension['buy_url'] ); ?>" target="_blank" class="install-now button"><?php esc_html_e( 'Purchase', 'hivepress' ); ?></a>
-										<?php else : ?>
+										<?php elseif ( ! empty( $extension['url'] ) ) : ?>
 											<a href="<?php echo esc_url( $extension['url'] ); ?>" class="install-now button"><?php esc_html_e( 'Install', 'hivepress' ); ?></a>
 										<?php
 										endif;
