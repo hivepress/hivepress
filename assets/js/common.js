@@ -35,6 +35,41 @@ var hivepress = {
 			return false;
 		}
 	},
+
+	/**
+	 * Sanitizes component options.
+	 */
+	sanitizeOptions: function (options, depth = 0) {
+		if (depth > 10) {
+			return;
+		}
+
+		if (Array.isArray(options)) {
+			return options.map(function (value) {
+				return hivepress.sanitizeOptions(value, depth + 1);
+			}).filter(function (value) {
+				return value !== undefined;
+			});
+		}
+
+		if (jQuery.isPlainObject(options)) {
+			var sanitizedOptions = {};
+
+			jQuery.each(options, function (name, value) {
+				value = hivepress.sanitizeOptions(value, depth + 1);
+
+				if (value !== undefined) {
+					sanitizedOptions[name] = value;
+				}
+			});
+
+			return sanitizedOptions;
+		}
+
+		if (['boolean', 'number'].includes(typeof options) || (typeof options === 'string' && !/[<>"'`]/.test(options))) {
+			return options;
+		}
+	},
 };
 
 (function ($) {
@@ -880,9 +915,7 @@ var hivepress = {
 					}
 				};
 
-			if (field.data('options')) {
-				$.extend(settings, field.data('options'));
-			}
+			$.extend(settings, hivepress.sanitizeOptions(field.data('options')));
 
 			if (field.is('div')) {
 				settings['wrap'] = true;
@@ -1094,6 +1127,8 @@ var hivepress = {
 				},
 			});
 
+			field.removeAttr('data-prev-arrow data-next-arrow');
+
 			field.flatpickr(settings);
 		});
 
@@ -1149,9 +1184,7 @@ var hivepress = {
 					}
 				};
 
-			if (field.data('options')) {
-				$.extend(settings, field.data('options'));
-			}
+			$.extend(settings, hivepress.sanitizeOptions(field.data('options')));
 
 			if (field.is('div')) {
 				settings['wrap'] = true;
@@ -1169,6 +1202,8 @@ var hivepress = {
 			if (settings['altFormat'].indexOf('a') === -1 && settings['altFormat'].indexOf('A') === -1) {
 				settings['time_24hr'] = true;
 			}
+
+			field.removeAttr('data-prev-arrow data-next-arrow');
 
 			field.flatpickr(settings);
 		});

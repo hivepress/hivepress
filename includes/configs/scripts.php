@@ -35,6 +35,7 @@ return [
 	'slick'                  => [
 		'handle' => 'slick',
 		'src'    => hivepress()->get_url() . '/assets/vendor/slick-carousel/slick/slick.min.js',
+		'inline' => 'jQuery.fn.slick=(function(slick){return function(){this.each(function(){var settings=jQuery(this).data("slick");if(settings){jQuery(this).data("slick",hivepress.sanitizeOptions(settings)||{});}});return slick.apply(this,arguments);};})(jQuery.fn.slick);',
 	],
 
 	'sticky_sidebar'         => [
