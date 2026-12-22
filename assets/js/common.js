@@ -428,9 +428,11 @@ var hivepress = {
 						delay: 250,
 						cache: true,
 						data: function (params) {
+							var term = field.data('mode') !== 'range' ? params.term : null;
+
 							return {
-								's': params.term,
-								'search': params.term,
+								's': term,
+								'search': term,
 								'parent_value': field.data('parent-value'),
 								'_page': params.page,
 								'_wpnonce': hivepressCoreData.apiNonce,
@@ -469,11 +471,9 @@ var hivepress = {
 							});
 
 							if (field.data('mode') === 'range') {
-								if (!params.term) {
-									rangeOptions = (params.page > 1 ? rangeOptions : []).concat($.grep(results, function (result) {
-										return result.range !== false;
-									}));
-								}
+								rangeOptions = (params.page > 1 ? rangeOptions : []).concat($.grep(results, function (result) {
+									return result.range !== false;
+								}));
 
 								results = $.grep(results, function (result) {
 									return !result.disabled;
