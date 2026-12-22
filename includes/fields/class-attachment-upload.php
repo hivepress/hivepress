@@ -185,6 +185,18 @@ class Attachment_Upload extends Field {
 	final protected function set_formats( $formats ) {
 		if ( is_array( $formats ) ) {
 			foreach ( $formats as $format ) {
+				if ( strpos( $format, '/' ) !== false ) {
+
+					// Convert MIME type.
+					$mime_types = get_allowed_mime_types();
+					$matches    = wp_match_mime_types( [ $format ], $mime_types );
+
+					if ( $matches ) {
+						$format = implode( '|', array_keys( array_intersect( $mime_types, reset( $matches ) ) ) );
+					}
+				}
+
+				// Set file formats.
 				$this->formats = array_merge( $this->formats, explode( '|', $format ) );
 			}
 		}
