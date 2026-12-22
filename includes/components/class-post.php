@@ -146,8 +146,10 @@ final class Post extends Component {
 			return $tags;
 		}
 
-		// Check filter.
-		if ( ! doing_filter( 'content_save_pre' ) && ! doing_filter( 'excerpt_save_pre' ) && ! doing_filter( 'sanitize_post_meta_footnotes' ) ) {
+		// Check request.
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'get';
+
+		if ( in_array( $method, [ 'get', 'head' ], true ) && ! wp_doing_ajax() && ! hp\is_rest() && ! doing_filter( 'content_save_pre' ) && ! doing_filter( 'excerpt_save_pre' ) && ! doing_filter( 'sanitize_post_meta_footnotes' ) ) {
 			return $tags;
 		}
 
