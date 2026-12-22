@@ -35,6 +35,8 @@ return [
 	'slick'                  => [
 		'handle' => 'slick',
 		'src'    => hivepress()->get_url() . '/assets/vendor/slick-carousel/slick/slick.min.js',
+
+		// @todo remove when HivePress themes are updated.
 		'inline' => 'jQuery.fn.slick=(function(slick){return function(){this.each(function(){var settings=jQuery(this).data("slick");if(settings){jQuery(this).data("slick",hivepress.sanitizeOptions(settings)||{});}});return slick.apply(this,arguments);};})(jQuery.fn.slick);',
 	],
 
