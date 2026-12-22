@@ -55,8 +55,8 @@ var hivepress = {
 		if (jQuery.isPlainObject(options)) {
 			var sanitizedOptions = {};
 
-			jQuery.each(options, function (name, value) {
-				value = hivepress.sanitizeOptions(value, depth + 1);
+			Object.keys(options).forEach(function (name) {
+				var value = hivepress.sanitizeOptions(options[name], depth + 1);
 
 				if (value !== undefined) {
 					sanitizedOptions[name] = value;
@@ -242,7 +242,7 @@ var hivepress = {
 		});
 
 		// Storage
-		container.find('[data-restore]').each(function () {
+		container.find('[data-restore]').filter('form *').each(function () {
 			var field = $(this),
 				inputs = field.is(':input[name!=""]') ? field : field.find(':input[name!=""]'),
 				name = 'hp_field_' + inputs.first().attr('name').replace('[]', ''),
@@ -275,7 +275,7 @@ var hivepress = {
 			localStorage.removeItem(name);
 		});
 
-		container.find('[data-store]').each(function () {
+		container.find('[data-store]').filter('form *').each(function () {
 			var field = $(this),
 				inputs = field.is(':input[name!=""]') ? field : field.find(':input[name!=""]'),
 				name = 'hp_field_' + inputs.first().attr('name').replace('[]', '');
