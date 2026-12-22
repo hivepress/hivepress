@@ -232,8 +232,14 @@ final class Admin extends Component {
 					$tabs        = $this->get_extensions_tabs();
 					$current_tab = $this->get_extensions_tab();
 					$extensions  = $this->get_extensions( $current_tab );
+
+					// Filter extensions.
+					$extensions = apply_filters( 'hivepress/v1/components/admin/extensions', $extensions );
 				} elseif ( 'themes' === $template_name ) {
 					$themes = $this->get_themes();
+
+					// Filter themes.
+					$themes = apply_filters( 'hivepress/v1/components/admin/themes', $themes );
 				}
 
 				include $template_path;
