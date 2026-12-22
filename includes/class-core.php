@@ -251,8 +251,6 @@ final class Core {
 				$filepath = $dir . $path . '/hivepress-updates.php';
 
 				if ( file_exists( $filepath ) ) {
-
-					// Get updater version.
 					$filedata = get_file_data( $filepath, [ 'version' => 'Version' ] );
 
 					if ( is_null( $version ) || version_compare( $filedata['version'], $version, '>' ) ) {
