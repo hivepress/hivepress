@@ -229,7 +229,9 @@
 						if (index < imageURLs.length && imageURLs.every(function (image) {
 							return hivepress.isSafeURL(image.src);
 						})) {
-							$.fancybox.open(imageURLs, {
+							$.fancybox.open(imageURLs.map(function (image) {
+								return { src: new URL(image.src, window.location.href).href };
+							}), {
 								loop: true,
 								buttons: ['close'],
 							}, index);

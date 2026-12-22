@@ -210,7 +210,9 @@ abstract class Form {
 			if ( is_bool( $this->redirect ) ) {
 				$attributes['data-redirect'] = 'true';
 			} else {
-				$attributes['data-redirect'] = esc_url( $this->redirect );
+				$redirect = wp_validate_redirect( $this->redirect, '' );
+
+				$attributes['data-redirect'] = $redirect ? esc_url( $redirect ) : 'true';
 			}
 		}
 

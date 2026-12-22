@@ -35,6 +35,41 @@ var hivepress = {
 			return false;
 		}
 	},
+
+	/**
+	 * Sanitizes component options.
+	 */
+	sanitizeOptions: function (options, depth = 0) {
+		if (depth > 10) {
+			return;
+		}
+
+		if (Array.isArray(options)) {
+			return options.map(function (value) {
+				return hivepress.sanitizeOptions(value, depth + 1);
+			}).filter(function (value) {
+				return value !== undefined;
+			});
+		}
+
+		if (jQuery.isPlainObject(options)) {
+			var sanitizedOptions = {};
+
+			Object.keys(options).forEach(function (name) {
+				var value = hivepress.sanitizeOptions(options[name], depth + 1);
+
+				if (value !== undefined) {
+					sanitizedOptions[name] = value;
+				}
+			});
+
+			return sanitizedOptions;
+		}
+
+		if (['boolean', 'number'].includes(typeof options) || (typeof options === 'string' && !/[<>"'`]/.test(options))) {
+			return options;
+		}
+	},
 };
 
 (function ($) {
@@ -159,7 +194,7 @@ var hivepress = {
 
 			image.on('click', function () {
 				if (hivepress.isSafeURL(image.data('zoom'))) {
-					$.fancybox.open({ src: image.data('zoom') }, {
+					$.fancybox.open({ src: new URL(image.data('zoom'), window.location.href).href }, {
 						buttons: ['close'],
 					});
 				}
@@ -207,7 +242,7 @@ var hivepress = {
 		});
 
 		// Storage
-		container.find('[data-restore]').each(function () {
+		container.find('[data-restore]').filter('form *').each(function () {
 			var field = $(this),
 				inputs = field.is(':input[name!=""]') ? field : field.find(':input[name!=""]'),
 				name = 'hp_field_' + inputs.first().attr('name').replace('[]', ''),
@@ -240,7 +275,7 @@ var hivepress = {
 			localStorage.removeItem(name);
 		});
 
-		container.find('[data-store]').each(function () {
+		container.find('[data-store]').filter('form *').each(function () {
 			var field = $(this),
 				inputs = field.is(':input[name!=""]') ? field : field.find(':input[name!=""]'),
 				name = 'hp_field_' + inputs.first().attr('name').replace('[]', '');
@@ -358,9 +393,9 @@ var hivepress = {
 		});
 
 		// Select
-		container.find(hivepress.getSelector('select')).each(function () {
+		container.find('select' + hivepress.getSelector('select')).each(function () {
 			var field = $(this),
-				rangeIDs = [],
+				rangeOptions = [],
 				settings = {
 					width: '100%',
 					dropdownAutoWidth: false,
@@ -428,9 +463,11 @@ var hivepress = {
 						delay: 250,
 						cache: true,
 						data: function (params) {
+							var term = field.data('mode') !== 'range' ? params.term : null;
+
 							return {
-								's': params.term,
-								'search': params.term,
+								's': term,
+								'search': term,
 								'parent_value': field.data('parent-value'),
 								'_page': params.page,
 								'_wpnonce': hivepressCoreData.apiNonce,
@@ -469,11 +506,9 @@ var hivepress = {
 							});
 
 							if (field.data('mode') === 'range') {
-								if (!params.term) {
-									rangeIDs = (params.page > 1 ? rangeIDs : []).concat($.map(results, function (result) {
-										return result.id;
-									}));
-								}
+								rangeOptions = (params.page > 1 ? rangeOptions : []).concat($.grep(results, function (result) {
+									return result.range !== false;
+								}));
 
 								results = $.grep(results, function (result) {
 									return !result.disabled;
@@ -563,15 +598,23 @@ var hivepress = {
 				});
 
 				field.on('select2:selecting select2:unselecting', function (e) {
-					var optionIDs = rangeIDs;
+					var options = rangeOptions;
 
 					if (!field.data('source')) {
-						optionIDs = field.find('option').map(function () {
-							return this.value;
+						options = field.find('option').map(function () {
+							return {
+								id: this.value,
+								text: this.text,
+								disabled: this.disabled,
+							};
 						}).get();
 					}
 
-					var values = field.val() || [],
+					var optionIDs = options.map(function (option) {
+							return option.id;
+						}),
+						minValues = parseInt(field.data('min-values')) || 1,
+						values = field.val() || [],
 						currentIndex = optionIDs.indexOf(String(e.params.args.data.id)),
 						indexes = $.map(values, function (value) {
 							var index = optionIDs.indexOf(value);
@@ -585,13 +628,68 @@ var hivepress = {
 						isRange = indexes.length === values.length && lastIndex - firstIndex === indexes.length - 1;
 
 					if (e.type === 'select2:selecting') {
-						if (values.length && !(isRange && currentIndex >= 0 && (currentIndex === firstIndex - 1 || currentIndex === lastIndex + 1))) {
-							field.val(null);
+						var startIndex = null,
+							endIndex = null;
+
+						if (values.length && isRange && currentIndex >= 0 && (currentIndex === firstIndex - 1 || currentIndex === lastIndex + 1)) {
+							startIndex = Math.min(currentIndex, firstIndex);
+							endIndex = Math.max(currentIndex, lastIndex);
+						} else if (currentIndex >= 0 && minValues > 1) {
+							for (var index = currentIndex; index >= 0 && index > currentIndex - minValues; index--) {
+								if (index + minValues <= options.length && !options.slice(index, index + minValues).some(function (option) {
+									return option.disabled;
+								})) {
+									startIndex = index;
+									endIndex = index + minValues - 1;
+
+									break;
+								}
+							}
+
+							if (startIndex === null) {
+								e.preventDefault();
+
+								return;
+							}
 						}
-					} else if (isRange && currentIndex > firstIndex && currentIndex < lastIndex) {
-						field.val($.map(indexes, function (index) {
-							return index <= currentIndex ? optionIDs[index] : null;
-						}));
+
+						field.val(null);
+
+						if (startIndex !== null) {
+							$.each(options.slice(startIndex, endIndex + 1), function (index, option) {
+								var element = field.find('option').filter(function () {
+									return this.value === option.id;
+								});
+
+								if (!element.length) {
+									element = $(new Option(option.text, option.id));
+								}
+
+								if (field.data('source')) {
+									field.append(element);
+								}
+
+								element.prop('selected', true);
+							});
+						}
+					} else if (isRange) {
+						var isMiddle = currentIndex > firstIndex && currentIndex < lastIndex,
+							isAfter = isMiddle && currentIndex - firstIndex < minValues && lastIndex - currentIndex >= minValues,
+							count = isMiddle ? (isAfter ? lastIndex - currentIndex : currentIndex - firstIndex) : indexes.length - 1;
+
+						if (count < minValues) {
+							field.val(null);
+						} else if (isMiddle) {
+							field.val($.map(indexes, function (index) {
+								return (isAfter ? index >= currentIndex : index <= currentIndex) ? optionIDs[index] : null;
+							}));
+						}
+					}
+				});
+
+				field.on('select2:select', function (e) {
+					if (e.params.data.range === false) {
+						field.select2('close');
 					}
 				});
 			}
@@ -817,9 +915,7 @@ var hivepress = {
 					}
 				};
 
-			if (field.data('options')) {
-				$.extend(settings, field.data('options'));
-			}
+			$.extend(settings, hivepress.sanitizeOptions(field.data('options')));
 
 			if (field.is('div')) {
 				settings['wrap'] = true;
@@ -888,7 +984,7 @@ var hivepress = {
 
 					$.each(ranges, function (index, range) {
 						if (range.start <= time && time < range.end) {
-							dayElem.innerHTML += '<span class="flatpickr-day-label">' + range.label + '</span>';
+							$('<span class="flatpickr-day-label" />').text(new DOMParser().parseFromString(range.label, 'text/html').body.textContent).appendTo(dayElem);
 							dayElem.className += ' flatpickr-status';
 
 							if (range.hasOwnProperty('status')) {
@@ -1031,6 +1127,8 @@ var hivepress = {
 				},
 			});
 
+			field.removeAttr('data-prev-arrow data-next-arrow');
+
 			field.flatpickr(settings);
 		});
 
@@ -1086,9 +1184,7 @@ var hivepress = {
 					}
 				};
 
-			if (field.data('options')) {
-				$.extend(settings, field.data('options'));
-			}
+			$.extend(settings, hivepress.sanitizeOptions(field.data('options')));
 
 			if (field.is('div')) {
 				settings['wrap'] = true;
@@ -1107,11 +1203,13 @@ var hivepress = {
 				settings['time_24hr'] = true;
 			}
 
+			field.removeAttr('data-prev-arrow data-next-arrow');
+
 			field.flatpickr(settings);
 		});
 
 		// File upload
-		container.find(hivepress.getSelector('file-upload')).each(function () {
+		container.find('input[type=file]' + hivepress.getSelector('file-upload')).each(function () {
 			var field = $(this),
 				container = field.parents('[data-model]:first'),
 				submitButton = field.closest('form').find(':submit'),

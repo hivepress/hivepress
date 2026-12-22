@@ -605,16 +605,7 @@ abstract class Field {
 					} elseif ( in_array( $name, [ 'href', 'src', 'action', 'formaction', 'xlink:href' ], true ) && strpbrk( strstr( $matches[4], '%', true ), ':/?#' ) === false ) {
 						$attribute = esc_url( $attribute );
 					} else {
-						$attribute = hp\replace_tokens(
-							array_map(
-								function( $token ) {
-									return is_scalar( $token ) ? esc_attr( $token ) : $token;
-								},
-								$tokens
-							),
-							$matches[4],
-							true
-						);
+						$attribute = esc_attr( $attribute );
 					}
 
 					$quote = $matches[3] ? $matches[3] : '"';

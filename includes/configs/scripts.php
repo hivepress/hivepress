@@ -28,12 +28,14 @@ return [
 	'fancybox'               => [
 		'handle' => 'fancybox',
 		'src'    => hivepress()->get_url() . '/assets/vendor/@fancyapps/fancybox/dist/jquery.fancybox.min.js',
+		'inline' => 'jQuery.fancybox.defaults.hash=false;jQuery(document).off("click.fb-start");',
 		'scope'  => [ 'frontend', 'backend' ],
 	],
 
 	'slick'                  => [
 		'handle' => 'slick',
 		'src'    => hivepress()->get_url() . '/assets/vendor/slick-carousel/slick/slick.min.js',
+		'inline' => 'jQuery.fn.slick=(function(slick){return function(){this.each(function(){var settings=jQuery(this).data("slick");if(settings){jQuery(this).data("slick",window.hivepress?hivepress.sanitizeOptions(settings)||{}:{});}});return slick.apply(this,arguments);};})(jQuery.fn.slick);',
 	],
 
 	'sticky_sidebar'         => [

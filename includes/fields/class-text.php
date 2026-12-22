@@ -220,7 +220,7 @@ class Text extends Field {
 		if ( empty( $this->html ) ) {
 			$this->value = hp\encode_shortcodes( sanitize_text_field( $this->value ) );
 		} elseif ( is_array( $this->html ) ) {
-			$this->value = wp_kses( $this->value, $this->html );
+			$this->value = hp\strip_html_comments( wp_kses( $this->value, $this->html ) );
 		} else {
 			$tags = wp_kses_allowed_html( 'post' );
 
@@ -230,7 +230,7 @@ class Text extends Field {
 				}
 			}
 
-			$this->value = wp_kses( $this->value, $tags );
+			$this->value = hp\strip_html_comments( wp_kses( $this->value, $tags ) );
 		}
 	}
 

@@ -60,7 +60,6 @@ final class Admin extends Component {
 			add_action( 'admin_init', [ $this, 'register_settings' ] );
 
 			// Clear cache.
-			add_action( 'update_option_hp_hivepress_license_key', [ $this, 'clear_purchases_cache' ] );
 			add_action( 'switch_theme', [ $this, 'clear_themes_cache' ] );
 			add_action( 'hivepress/v1/activate', [ $this, 'clear_extensions_cache' ] );
 
@@ -233,8 +232,14 @@ final class Admin extends Component {
 					$tabs        = $this->get_extensions_tabs();
 					$current_tab = $this->get_extensions_tab();
 					$extensions  = $this->get_extensions( $current_tab );
+
+					// Filter extensions.
+					$extensions = apply_filters( 'hivepress/v1/components/admin/extensions', $extensions );
 				} elseif ( 'themes' === $template_name ) {
 					$themes = $this->get_themes();
+
+					// Filter themes.
+					$themes = apply_filters( 'hivepress/v1/components/admin/themes', $themes );
 				}
 
 				include $template_path;
@@ -625,100 +630,6 @@ final class Admin extends Component {
 	}
 
 	/**
-	 * Gets HivePress license key.
-	 *
-	 * @return string
-	 */
-	protected function get_license_key() {
-		$license_key = get_option( 'hp_hivepress_license_key' );
-
-		if ( ! $license_key ) {
-			return;
-		}
-
-		$license_keys = array_filter(
-			array_map(
-				function ( $key ) {
-					return preg_replace( '/[^a-zA-Z0-9]/', '', $key );
-				},
-				preg_split( '/[\r\n,]+/', (string) $license_key )
-			)
-		);
-
-		if ( ! $license_keys ) {
-			return;
-		}
-
-		return implode( ',', $license_keys );
-	}
-
-	/**
-	 * Gets HivePress purchases.
-	 *
-	 * @return mixed
-	 */
-	protected function get_purchases() {
-
-		// Get license key.
-		$license_key = $this->get_license_key();
-
-		if ( ! $license_key ) {
-			return [];
-		}
-
-		// Get cached purchases.
-		$purchases = hivepress()->cache->get_cache( 'purchases' );
-
-		if ( is_null( $purchases ) ) {
-			$purchases = [];
-
-			// Get API response.
-			$response = wp_remote_get(
-				'https://store.hivepress.io/api/v1/products?' . http_build_query(
-					[
-						'license_key' => $license_key,
-					]
-				)
-			);
-
-			if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) === 429 ) {
-				return false;
-			}
-
-			$response = json_decode( wp_remote_retrieve_body( $response ), true );
-
-			if ( is_array( $response ) && isset( $response['data'] ) ) {
-
-				// Get purchases.
-				foreach ( $response['data'] as $product ) {
-
-					// Add purchase.
-					$purchases[ $product['slug'] ] = [
-						'name' => $product['name'],
-						'slug' => $product['slug'],
-						'type' => $product['type'],
-					];
-				}
-			}
-
-			// Cache purchases.
-			hivepress()->cache->set_cache( 'purchases', null, $purchases, DAY_IN_SECONDS );
-		}
-
-		return $purchases;
-	}
-
-	/**
-	 * Clears cached purchases.
-	 */
-	public function clear_purchases_cache() {
-		hivepress()->cache->delete_cache( 'purchases' );
-
-		$this->clear_extensions_cache();
-		$this->clear_themes_cache();
-	}
-
-	/**
 	 * Gets HivePress themes.
 	 *
 	 * @return array
@@ -775,20 +686,10 @@ final class Admin extends Component {
 				);
 			}
 
-			// Get purchases.
-			$purchases = $this->get_purchases();
-
-			// Get license key.
-			$license_key = $this->get_license_key();
-
 			// Set theme URLs.
 			$themes = array_map(
-				function ( $theme ) use ( $purchases, $license_key ) {
+				function ( $theme ) {
 					$slug = sanitize_key( $theme['slug'] );
-
-					if ( isset( $purchases[ $slug ] ) ) {
-						$theme['download_url'] = 'https://store.hivepress.io/products/' . $slug . '/download/?license_key=' . $license_key;
-					}
 
 					$theme['preview_url'] = 'https://' . $slug . '.hivepress.io/';
 					$theme['buy_url']     = 'https://hivepress.io/themes/' . $slug . '/?utm_medium=referral&utm_source=dashboard';
@@ -922,39 +823,15 @@ final class Admin extends Component {
 				);
 			}
 
-			// Get referral ID.
-			$referral = null;
-
-			$stylesheet = get_template_directory() . '/style.css';
-
-			if ( file_exists( $stylesheet ) ) {
-				$referral = sanitize_key( hp\get_first_array_value( get_file_data( $stylesheet, [ 'HivePress ID' ] ) ) );
-			}
-
-			// Get purchases.
-			$purchases = $this->get_purchases();
-
-			// Get license key.
-			$license_key = $this->get_license_key();
-
 			// Set extension URLs.
 			$extensions = array_map(
-				function ( $extension ) use ( $referral, $purchases, $license_key ) {
+				function ( $extension ) {
 					$slug = preg_replace( '/^hivepress-/', '', $extension['slug'] );
-					$path = $slug . '/?utm_medium=referral&utm_source=dashboard';
-
-					if ( $referral ) {
-						$path .= '&ref=' . $referral;
-					}
-
-					if ( isset( $purchases[ $extension['slug'] ] ) ) {
-						$extension['download_url'] = 'https://store.hivepress.io/products/' . $extension['slug'] . '/download/?license_key=' . $license_key;
-					}
 
 					return array_merge(
 						$extension,
 						[
-							'buy_url'     => 'https://hivepress.io/extensions/' . $path,
+							'buy_url'     => 'https://hivepress.io/extensions/' . $slug . '/?utm_medium=referral&utm_source=dashboard',
 							'docs_url'    => 'https://docs.hivepress.io/extensions/' . $slug . '/',
 							'support_url' => 'https://community.hivepress.io/?utm_medium=referral&utm_source=dashboard',
 						]
@@ -1827,98 +1704,75 @@ final class Admin extends Component {
 	public function render_notices() {
 		global $pagenow;
 
+		// Check permissions.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		// Check page.
+		if ( ! $this->is_admin_page() ) {
+			return;
+		}
+
 		$output = '';
 
 		// Get installation time.
 		$installed_time = absint( get_option( 'hp_installed_time' ) );
 
-		// Add default notices.
-		$notices = [];
+		// Get cached notices.
+		$notices = hivepress()->cache->get_cache( 'notices' );
 
-		if ( $this->is_admin_page() ) {
+		if ( is_null( $notices ) ) {
+			$notices = [];
 
-			// Get cached notices.
-			$notices = hivepress()->cache->get_cache( 'notices' );
-
-			if ( is_null( $notices ) ) {
-				$notices = [];
-
-				// Get API response.
-				$response = json_decode(
-					wp_remote_retrieve_body(
-						wp_remote_get( 'https://store.hivepress.io/api/v1/notices' )
-					),
-					true
-				);
-
-				if ( is_array( $response ) && isset( $response['data'] ) ) {
-
-					// Check notice product.
-					$is_product_active = function ( $slug ) {
-						if ( strpos( $slug, 'hivepress-' ) === 0 ) {
-							return hivepress()->get_version( str_replace( '-', '_', substr( $slug, 10 ) ) );
-						}
-
-						return get_template() === $slug;
-					};
-
-					foreach ( $response['data'] as $notice ) {
-
-						// Check notice delay.
-						if ( $installed_time > time() - DAY_IN_SECONDS * absint( hp\get_array_value( $notice, 'delay' ) ) ) {
-							continue;
-						}
-
-						// Check notice products.
-						$included_products = (array) hp\get_array_value( $notice, 'included_products' );
-						$excluded_products = (array) hp\get_array_value( $notice, 'excluded_products' );
-
-						if ( ( $included_products && ! array_filter( $included_products, $is_product_active ) ) || array_filter( $excluded_products, $is_product_active ) ) {
-							continue;
-						}
-
-						// Add notice.
-						$notices[ 'notice_' . absint( $notice['id'] ) ] = [
-							'type'        => sanitize_key( $notice['type'] ),
-							'dismissible' => true,
-							'text'        => hp\sanitize_html( $notice['text'] ),
-						];
-
-						if ( count( $notices ) > 2 ) {
-							break;
-						}
-					}
-
-					// Cache notices.
-					hivepress()->cache->set_cache( 'notices', null, $notices, DAY_IN_SECONDS );
-				}
-			}
-		}
-
-		// Check valid purchases.
-		$purchases = $this->get_purchases();
-
-		if ( is_array( $purchases ) ) {
-			$products = array_filter(
-				array_merge( $this->get_themes(), $this->get_extensions() ),
-				function ( $product ) use ( $purchases ) {
-					return isset( $product['price'] ) && 'bundle' !== $product['slug'] && in_array( $product['status'], [ 'installed', 'latest_installed', 'activate', 'active' ] ) && ! isset( $purchases[ $product['slug'] ] );
-				}
+			// Get API response.
+			$response = json_decode(
+				wp_remote_retrieve_body(
+					wp_remote_get( 'https://store.hivepress.io/api/v1/notices' )
+				),
+				true
 			);
 
-			if ( $products ) {
-				$product_names = implode( ', ', array_column( $products, 'name' ) );
+			if ( is_array( $response ) && isset( $response['data'] ) ) {
 
-				$notices[ 'license_request_' . md5( $product_names ) ] = [
-					'type'        => 'warning',
-					'dismissible' => true,
-					'text'        => sprintf(
-						/* translators: 1: settings URL, 2: unlicensed products. */
-						hp\sanitize_html( __( 'Please <a href="%1$s">add the license keys</a> for the installed premium HivePress themes and extensions to keep receiving security and feature updates: %2$s.', 'hivepress' ) ),
-						esc_url( admin_url( 'admin.php?page=hp_settings&tab=integrations' ) ),
-						$product_names
-					),
-				];
+				// Check notice product.
+				$is_product_active = function ( $slug ) {
+					if ( strpos( $slug, 'hivepress-' ) === 0 ) {
+						return hivepress()->get_version( str_replace( '-', '_', substr( $slug, 10 ) ) );
+					}
+
+					return get_template() === $slug;
+				};
+
+				foreach ( $response['data'] as $notice ) {
+
+					// Check notice delay.
+					if ( $installed_time > time() - DAY_IN_SECONDS * absint( hp\get_array_value( $notice, 'delay' ) ) ) {
+						continue;
+					}
+
+					// Check notice products.
+					$included_products = (array) hp\get_array_value( $notice, 'included_products' );
+					$excluded_products = (array) hp\get_array_value( $notice, 'excluded_products' );
+
+					if ( ( $included_products && ! array_filter( $included_products, $is_product_active ) ) || array_filter( $excluded_products, $is_product_active ) ) {
+						continue;
+					}
+
+					// Add notice.
+					$notices[ 'notice_' . absint( $notice['id'] ) ] = [
+						'type'        => sanitize_key( $notice['type'] ),
+						'dismissible' => true,
+						'text'        => hp\sanitize_html( $notice['text'] ),
+					];
+
+					if ( count( $notices ) > 2 ) {
+						break;
+					}
+				}
+
+				// Cache notices.
+				hivepress()->cache->set_cache( 'notices', null, $notices, DAY_IN_SECONDS );
 			}
 		}
 

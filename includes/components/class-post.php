@@ -27,8 +27,17 @@ final class Post extends Component {
 		// Register post types.
 		add_action( 'init', [ $this, 'register_post_types' ] );
 
+		// Restrict REST access.
+		add_filter( 'rest_request_before_callbacks', [ $this, 'restrict_rest_access' ], 10, 3 );
+
+		// Restrict XML-RPC access.
+		add_filter( 'xmlrpc_allow_post_type_writes', [ $this, 'restrict_xmlrpc_access' ], 10, 2 );
+
 		// Alter allowed HTML.
 		add_filter( 'wp_kses_allowed_html', [ $this, 'alter_allowed_html' ], 10, 2 );
+
+		// Sanitize embed HTML.
+		add_filter( 'embed_oembed_html', [ $this, 'sanitize_embed_html' ], 10, 4 );
 
 		if ( ! is_admin() ) {
 
@@ -71,8 +80,74 @@ final class Post extends Component {
 	 */
 	public function register_post_types() {
 		foreach ( hivepress()->get_config( 'post_types' ) as $type => $args ) {
+			if ( isset( $args['_capability'] ) ) {
+
+				// Set capabilities.
+				$args['capabilities'] = array_fill_keys(
+					[
+						'edit_post',
+						'read_post',
+						'delete_post',
+						'edit_posts',
+						'edit_others_posts',
+						'delete_posts',
+						'publish_posts',
+						'read_private_posts',
+					],
+					$args['_capability']
+				);
+
+				$args['map_meta_cap'] = false;
+
+				unset( $args['_capability'] );
+			}
+
 			register_post_type( hp\prefix( $type ), $args );
 		}
+	}
+
+	/**
+	 * Restricts REST access.
+	 *
+	 * @param mixed           $response Response.
+	 * @param array           $handler Route handler.
+	 * @param WP_REST_Request $request REST request.
+	 * @return mixed
+	 */
+	public function restrict_rest_access( $response, $handler, $request ) {
+		foreach ( array_keys( hivepress()->get_config( 'post_types' ) ) as $type ) {
+
+			// Get post type.
+			$post_type = get_post_type_object( hp\prefix( $type ) );
+
+			if ( ! $post_type || $post_type->public || ! $post_type->show_in_rest ) {
+				continue;
+			}
+
+			// Get route.
+			$route = '/' . ( empty( $post_type->rest_namespace ) ? 'wp/v2' : $post_type->rest_namespace ) . '/' . ( empty( $post_type->rest_base ) ? $post_type->name : $post_type->rest_base );
+
+			if ( ! current_user_can( $post_type->cap->edit_posts ) && preg_match( '@^' . preg_quote( $route, '@' ) . '(/|$)@i', $request->get_route() ) ) {
+				return new \WP_Error( 'rest_forbidden', '', [ 'status' => 403 ] );
+			}
+		}
+
+		return $response;
+	}
+
+	/**
+	 * Restricts XML-RPC access.
+	 *
+	 * @param bool         $allowed Whether writes are allowed.
+	 * @param WP_Post_Type $post_type Post type object.
+	 * @return bool
+	 */
+	public function restrict_xmlrpc_access( $allowed, $post_type ) {
+		if ( in_array( $post_type->name, hp\prefix( array_keys( hivepress()->get_config( 'post_types' ) ) ), true ) ) {
+			return false;
+		}
+
+		return $allowed;
 	}
 
 	/**
@@ -89,8 +164,10 @@ final class Post extends Component {
 			return $tags;
 		}
 
-		// Check filter.
-		if ( ! doing_filter( 'content_save_pre' ) && ! doing_filter( 'excerpt_save_pre' ) && ! doing_filter( 'sanitize_post_meta_footnotes' ) ) {
+		// Check request.
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'get';
+
+		if ( in_array( $method, [ 'get', 'head' ], true ) && ! wp_doing_ajax() && ! hp\is_rest() && ! doing_filter( 'content_save_pre' ) && ! doing_filter( 'excerpt_save_pre' ) && ! doing_filter( 'sanitize_post_meta_footnotes' ) ) {
 			return $tags;
 		}
 
@@ -114,6 +191,36 @@ final class Post extends Component {
 		}
 
 		return $tags;
+	}
+
+	/**
+	 * Sanitizes embed HTML.
+	 *
+	 * @param string $html Embed HTML.
+	 * @param string $url Embed URL.
+	 * @param array  $attributes Embed attributes.
+	 * @param int    $post_id Post ID.
+	 * @return string
+	 */
+	public function sanitize_embed_html( $html, $url = '', $attributes = [], $post_id = null ) {
+
+		// Check context.
+		$is_field = has_filter( 'embed_oembed_html', 'HivePress\Helpers\strip_html_comments' );
+
+		if ( ! $is_field && ( ! $post_id || strpos( (string) get_post_type( $post_id ), 'hp_' ) !== 0 ) ) {
+			return $html;
+		}
+
+		// Check provider.
+		if ( $url && ! _wp_oembed_get_object()->get_provider( $url, [ 'discover' => false ] ) && wp_parse_url( $url, PHP_URL_HOST ) !== wp_parse_url( home_url(), PHP_URL_HOST ) ) {
+			return $GLOBALS['wp_embed']->maybe_make_link( $url );
+		}
+
+		if ( ! $is_field ) {
+			$html = hp\encode_shortcodes( hp\strip_html_comments( $html ) );
+		}
+
+		return $html;
 	}
 
 	/**
