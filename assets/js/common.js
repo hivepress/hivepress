@@ -1581,6 +1581,10 @@ var hivepress = {
 
 					messageContainer.hide().html('').removeClass(messageClass + '--success ' + messageClass + '--error');
 
+					if (form.data('resubmit')) {
+						formData.append('_resubmit', true);
+					}
+
 					if (renderSettings && renderSettings.event === 'submit') {
 						var renderContainer = $('[data-block=' + renderSettings.block + ']'),
 							loadingContainer = renderSettings.loading ? $('[data-block=' + renderSettings.loading + ']') : renderContainer;
@@ -1612,6 +1616,12 @@ var hivepress = {
 						complete: function (xhr) {
 							var response = xhr.responseJSON,
 								redirect = form.data('redirect');
+
+							if (form.data('resubmit') && xhr.status < 400 && response && response.data && response.data.resubmit === true) {
+								form.trigger('submit');
+
+								return;
+							}
 
 							submitButton.prop('disabled', false);
 							submitButton.attr('data-state', '');

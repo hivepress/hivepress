@@ -64,6 +64,13 @@ abstract class Form {
 	protected $reset = false;
 
 	/**
+	 * Resubmit on success?
+	 *
+	 * @var bool
+	 */
+	protected $resubmit = false;
+
+	/**
 	 * Form fields.
 	 *
 	 * @var array
@@ -219,6 +226,11 @@ abstract class Form {
 		// Set reset.
 		if ( $this->reset ) {
 			$attributes['data-reset'] = 'true';
+		}
+
+		// Set resubmit.
+		if ( $this->resubmit ) {
+			$attributes['data-resubmit'] = 'true';
 		}
 
 		// Set component.
