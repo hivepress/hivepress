@@ -72,7 +72,8 @@ final class Google extends Controller {
 		}
 
 		// Get state.
-		$state = json_decode( wp_unslash( hp\get_array_value( $_GET, 'state' ) ), true ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce is passed in the OAuth state parameter and verified below.
+		$state = hp\get_array_value( $_GET, 'state' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce is passed in the OAuth state parameter and verified below.
+		$state = is_string( $state ) ? json_decode( wp_unslash( $state ), true ) : null;
 
 		if ( ! $state ) {
 			return true;
