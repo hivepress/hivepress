@@ -323,6 +323,9 @@ function call_class_method( $class, $method, $args = [] ) {
 function replace_tokens( $tokens, $text, $format = false ) {
 	$fallback = get_option( 'hp_installed_time' ) < strtotime( '2024-07-08' );
 
+	// Get replacements.
+	$replacements = [];
+
 	foreach ( $tokens as $token_name => $token_value ) {
 		$is_model = is_namespace_instance( $token_value, 'models' );
 
@@ -391,12 +394,18 @@ function replace_tokens( $tokens, $text, $format = false ) {
 				$match_value = $token_value;
 			}
 
-			// Replace match.
-			$text = str_replace( $match, is_null( $match_value ) ? $match_default : $match_value, $text );
+			// Add replacement.
+			$replacements[ $match ] = is_null( $match_value ) ? $match_default : $match_value;
 		}
 	}
 
-	return $text;
+	// Check replacements.
+	if ( ! $replacements ) {
+		return $text;
+	}
+
+	// Replace matches.
+	return strtr( $text, $replacements );
 }
 
 /**
