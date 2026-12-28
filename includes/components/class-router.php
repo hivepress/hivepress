@@ -760,7 +760,21 @@ final class Router extends Component {
 
 			// Render page.
 			if ( isset( $route['action'] ) ) {
-				echo call_user_func( $route['action'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Page HTML rendered by HivePress templates and blocks, which escape their own output.
+
+				// Set block template.
+				if ( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ) {
+					$template = locate_block_template( $template, 'hivepress', [] );
+				}
+
+				// Get page HTML.
+				$output = call_user_func( $route['action'] );
+
+				// Check block content.
+				if ( null !== hivepress()->template->get_block_content() ) {
+					return $template;
+				}
+
+				echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Page HTML rendered by HivePress templates and blocks, which escape their own output.
 
 				exit;
 			}
