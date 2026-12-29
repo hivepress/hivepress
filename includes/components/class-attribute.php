@@ -496,6 +496,9 @@ final class Attribute extends Component {
 
 				// Set template meta.
 				add_filter( 'hivepress/v1/templates/' . $model . 's_view_page/meta', [ $this, 'set_template_meta' ], 1 );
+
+				// Alter template blocks.
+				add_filter( 'hivepress/v1/templates/' . $model . 's_view_page/blocks', [ $this, 'alter_template_blocks' ], 10, 2 );
 			}
 
 			// Add block settings.
@@ -972,6 +975,36 @@ final class Attribute extends Component {
 		$meta['renderable'] = true;
 
 		return $meta;
+	}
+
+	/**
+	 * Alters template blocks.
+	 *
+	 * @param array  $blocks Template blocks.
+	 * @param object $template Template object.
+	 * @return array
+	 */
+	public function alter_template_blocks( $blocks, $template ) {
+
+		// Check settings.
+		if ( ! get_option( 'hp_enable_ajax_search' ) ) {
+			return $blocks;
+		}
+
+		// Set pagination render settings.
+		return hivepress()->template->merge_blocks(
+			$blocks,
+			[
+				$template::get_meta( 'model' ) . '_pagination' => [
+					'context' => [
+						'render_settings' => [
+							'block'   => 'page_container',
+							'loading' => 'page_content',
+						],
+					],
+				],
+			]
+		);
 	}
 
 	/**

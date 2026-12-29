@@ -131,7 +131,7 @@ var hivepress = {
 					history.replaceState($.extend({}, history.state, { hivepressBlock: block, hivepressLoading: loading }), '');
 				}
 
-				history.pushState({ hivepressBlock: block, hivepressLoading: loading }, '', String(pageURL));
+				history.pushState($.extend({}, history.state, { hivepressBlock: block, hivepressLoading: loading }), '', String(pageURL));
 			}
 
 			loadingContainer.attr('data-state', '');
@@ -1378,7 +1378,23 @@ var hivepress = {
 			var element = $(this),
 				renderSettings = element.data('render');
 
-			if (renderSettings && !element.is('form, input, select, textarea')) {
+			if (!renderSettings || element.is('form, input, select, textarea')) {
+				return;
+			}
+
+			if (!renderSettings.url) {
+				element.on('click', 'a[href]', function (e) {
+					var url = this.href;
+
+					if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !hivepress.isLocalURL(url)) {
+						return;
+					}
+
+					renderPage(url, renderSettings.block, true, renderSettings.loading);
+
+					e.preventDefault();
+				});
+			} else {
 				var currentPage = 1,
 					maxPage = 1;
 
