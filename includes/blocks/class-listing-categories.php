@@ -201,7 +201,7 @@ class Listing_Categories extends Block {
 					$category_url = hivepress()->router->get_url( 'listing_submit_category_page', [ 'listing_category_id' => $category->get_id() ] );
 				} else {
 					if ( is_search() ) {
-						$category_url = add_query_arg( [ '_category' => $category->get_id() ], hivepress()->router->get_current_url() );
+						$category_url = hp\encode_shortcodes( add_query_arg( [ '_category' => $category->get_id() ], hivepress()->router->get_current_url() ), true );
 					} else {
 						$category_url = hivepress()->router->get_url( 'listing_category_view_page', [ 'listing_category_id' => $category->get_id() ] );
 					}
