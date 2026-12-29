@@ -77,7 +77,7 @@ class Page extends Container {
 
 			// Set page title.
 			$this->attributes['data-title'] = wp_get_document_title();
-		} else {
+		} elseif ( ! hivepress()->template->is_block_template() ) {
 
 			// Render header.
 			ob_start();
@@ -106,6 +106,19 @@ class Page extends Container {
 
 		if ( $is_render ) {
 			return $content;
+		}
+
+		if ( hivepress()->template->is_block_template() ) {
+
+			// Reset query.
+			if ( $query ) {
+				wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- Restores the main query replaced by query_posts().
+			}
+
+			// Set block content.
+			hivepress()->template->set_block_content( $content );
+
+			return $output;
 		}
 
 		switch ( get_template() ) {
