@@ -116,7 +116,7 @@ class Page extends Container {
 			}
 
 			// Set block content.
-			hivepress()->template->set_block_content( $content );
+			hivepress()->request->set_context( 'block_content', $content );
 
 			return $output;
 		}
