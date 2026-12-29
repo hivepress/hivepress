@@ -37,6 +37,7 @@ final class Google extends Component {
 		return new Provider\Google(
 			[
 				'accessType'   => 'offline',
+				'timeout'      => 10,
 				'clientId'     => get_option( 'hp_google_client_id' ),
 				'clientSecret' => get_option( 'hp_google_client_secret' ),
 				'redirectUri'  => hivepress()->router->get_url( 'google_oauth_grant_access_action' ),
@@ -68,6 +69,23 @@ final class Google extends Component {
 				// Get refresh token.
 				$refresh_token = get_option( $prefix . '_refresh_token' );
 
+				// Check refresh token.
+				if ( ! $refresh_token ) {
+
+					// Delete access token.
+					$this->delete_token( $namespace );
+
+					return;
+				}
+
+				// Get cache key.
+				$cache_key = 'google_token_error/' . md5( $namespace . '/' . $refresh_token );
+
+				// Check cached error.
+				if ( ! is_null( hivepress()->cache->get_cache( $cache_key ) ) ) {
+					return;
+				}
+
 				// Get API client.
 				$client = $this->get_client();
 
@@ -82,8 +100,16 @@ final class Google extends Component {
 					);
 				} catch ( \Exception $exception ) {
 
-					// Delete access token.
-					$this->delete_token( $namespace );
+					// Check grant error.
+					if ( $exception instanceof Provider\Exception\IdentityProviderException && 'invalid_grant' === $exception->getMessage() ) {
+
+						// Delete access token.
+						$this->delete_token( $namespace );
+					} else {
+
+						// Cache error.
+						hivepress()->cache->set_cache( $cache_key, null, true, MINUTE_IN_SECONDS );
+					}
 
 					return;
 				}
