@@ -770,7 +770,7 @@ final class Router extends Component {
 				$output = call_user_func( $route['action'] );
 
 				// Check block content.
-				if ( null !== hivepress()->request->get_context( 'block_content' ) ) {
+				if ( ! is_null( hivepress()->request->get_context( 'block_content' ) ) ) {
 					return $template;
 				}
 
