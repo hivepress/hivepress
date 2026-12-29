@@ -26,6 +26,9 @@ final class Template extends Component {
 	 */
 	public function __construct( $args = [] ) {
 
+		// Register templates.
+		add_action( 'init', [ $this, 'register_templates' ] );
+
 		// Set template title.
 		add_action( 'hivepress/v1/models/post/update', [ $this, 'set_template_title' ], 10, 2 );
 
@@ -63,6 +66,17 @@ final class Template extends Component {
 		}
 
 		parent::__construct( $args );
+	}
+
+	/**
+	 * Checks if block template is enabled.
+	 *
+	 * @return bool
+	 */
+	public function is_block_template() {
+		global $_wp_current_template_id;
+
+		return get_stylesheet() . '//hivepress' === $_wp_current_template_id;
 	}
 
 	/**
@@ -157,6 +171,105 @@ final class Template extends Component {
 		}
 
 		return $template;
+	}
+
+	/**
+	 * Registers templates.
+	 */
+	public function register_templates() {
+
+		// Check theme.
+		if ( ! function_exists( 'wp_is_block_theme' ) || ! wp_is_block_theme() ) {
+			return;
+		}
+
+		// Add template types.
+		add_filter( 'default_template_types', [ $this, 'add_template_types' ] );
+
+		// Register content block.
+		register_block_type(
+			'hivepress/template-content',
+			[
+				'title'           => hivepress()->get_name(),
+				'category'        => 'hivepress',
+				'render_callback' => [ $this, 'render_block_content' ],
+
+				'supports'        => [
+					'html'         => false,
+					'align'        => [ 'wide', 'full' ],
+					'autoRegister' => true,
+				],
+			]
+		);
+
+		// Check version.
+		if ( ! function_exists( 'register_block_template' ) ) {
+			return;
+		}
+
+		// Register page template.
+		register_block_template(
+			'hivepress//hivepress',
+			[
+				'title'   => hivepress()->get_name(),
+				'content' => '<!-- wp:template-part {"slug":"header","tagName":"header"} /--><!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} --><main class="wp-block-group"><!-- wp:hivepress/template-content {"align":"wide"} /--></main><!-- /wp:group --><!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->',
+			]
+		);
+	}
+
+	/**
+	 * Adds template types.
+	 *
+	 * @param array $types Template types.
+	 * @return array
+	 */
+	public function add_template_types( $types ) {
+		$types['hivepress'] = [
+			'title'       => hivepress()->get_name(),
+			'description' => '',
+		];
+
+		return $types;
+	}
+
+	/**
+	 * Renders block template content.
+	 *
+	 * @return string
+	 */
+	public function render_block_content() {
+
+		// Check context.
+		if ( doing_filter( 'the_content' ) ) {
+			return '';
+		}
+
+		// Get content.
+		$content = hivepress()->request->get_context( 'block_content' );
+
+		if ( is_null( $content ) ) {
+			return hivepress()->editor->is_preview() ? '<div class="hp-block__placeholder"><span>' . esc_html( hivepress()->get_name() ) . '</span></div>' : '';
+		}
+
+		// Reset content.
+		hivepress()->request->set_context( 'block_content', null );
+
+		// Disable textarea texturizing.
+		add_filter( 'no_texturize_tags', [ $this, 'add_no_texturize_tags' ] );
+
+		return '<div ' . get_block_wrapper_attributes() . '>' . $content . '</div>';
+	}
+
+	/**
+	 * Adds no-texturize tags.
+	 *
+	 * @param array $tags Tag names.
+	 * @return array
+	 */
+	public function add_no_texturize_tags( $tags ) {
+		$tags[] = 'textarea';
+
+		return $tags;
 	}
 
 	/**
