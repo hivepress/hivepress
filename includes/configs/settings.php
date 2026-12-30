@@ -445,12 +445,18 @@ return [
 				'_order' => 10,
 
 				'fields' => [
-					'enable_ajax_search' => [
+					'enable_ajax_search'     => [
 						'label'   => hivepress()->translator->get_string( 'filter_form' ),
 						'caption' => esc_html__( 'Apply search filters automatically', 'hivepress' ),
 						'type'    => 'checkbox',
-						'default' => false,
 						'_order'  => 10,
+					],
+
+					'enable_ajax_pagination' => [
+						'label'   => hivepress()->translator->get_string( 'pagination' ),
+						'caption' => esc_html__( 'Load more results with a button', 'hivepress' ),
+						'type'    => 'checkbox',
+						'_order'  => 20,
 					],
 				],
 			],
